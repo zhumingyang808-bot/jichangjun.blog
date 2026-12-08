@@ -114,11 +114,14 @@ const current = Astro.url.pathname;
   .nav-item:focus-within > .nav-link,
   .nav-link[aria-current='page'] { background: var(--lime); }
 
-  /* 下拉分类面板（沿用硬描边与硬阴影语言） */
+  /* 下拉分类面板（沿用硬描边与硬阴影语言；::before 隐形悬停桥防止鼠标下移时菜单消失） */
   .dd {
-    display: none; position: absolute; top: calc(100% + 2px); left: -2px; z-index: 50;
+    display: none; position: absolute; top: 100%; left: -2px; z-index: 60;
     min-width: 240px; background: var(--sheet); border: var(--stroke); box-shadow: var(--shadow-hard);
     padding: 14px 16px;
+  }
+  .dd::before {
+    content: ''; position: absolute; left: 0; right: 0; top: -24px; height: 24px;
   }
   .nav-item:last-child .dd { left: auto; right: -2px; }
   .dd--mega {
