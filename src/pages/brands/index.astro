@@ -7,7 +7,7 @@ import { graph, organization, website, webPage, breadcrumb, brandItemList } from
 
 const title = '机场评测与对比 2026：30家机场品牌档案与套餐资料汇总｜机场君';
 const description =
-  '机场君整理的机场评测与品牌对比总览：收录30家机场独立档案，按固定展示顺序（1-6名指定，7-30名固定随机）呈现入门套餐、每GB成本、优惠码记录与待核实项。';
+  '机场君整理的机场评测与品牌对比总览：收录30家机场独立档案，按固定展示顺序（1-6名指定，7-30名固定随机）呈现入门套餐、每GB成本、优惠码记录与核对要点。';
 const path = '/brands/';
 const jsonLd = graph(
   organization(),
@@ -43,10 +43,10 @@ const jsonLd = graph(
             </div>
             <h2><a href={`/brands/${b.slug}/`}>{b.name}</a></h2>
             <p class="bcard-price mono">
-              ¥{fmtPrice(b.entry.price)}<small>/{BILLING_LABEL[b.entry.billing]} · {b.entry.trafficGB ? `${b.entry.trafficGB}GB` : '流量待核实'}</small>
+              ¥{fmtPrice(b.entry.price)}<small>/{BILLING_LABEL[b.entry.billing]} · {b.entry.trafficGB ? `${b.entry.trafficGB}GB` : '流量见官网'}</small>
             </p>
             <p class="bcard-meta">
-              每GB：{g !== null ? `¥${g.toFixed(2)}` : '待核实'} ｜ 优惠码：{b.couponCode ? <code class="mono">{b.couponCode}</code> : '暂无'}
+              每GB：{g !== null ? `¥${g.toFixed(2)}` : '—'} ｜ 优惠码：{b.couponCode ? <code class="mono">{b.couponCode}</code> : '暂无'}
             </p>
             <div class="bcard-actions">
               <a class="btn btn--sm btn--lime" href={`/brands/${b.slug}/`}>看完整档案 →</a>

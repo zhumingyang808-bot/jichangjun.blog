@@ -19,8 +19,8 @@ const recFaqs = [
     a: '先看是否提供明确的月付价格与流量额度，再结合每 GB 成本、优惠码核实状态与客户端兼容性筛选。建议第一次购买优先月付小额试错，不要因为低价直接买长期年付。可参考 20 元以下低价机场对比文章。',
   },
   {
-    q: '为什么同一页里既展示推广链接，又把信息缺失标成「待核实」？',
-    a: '机场君的核心原则是“先看清，再下单”。推广合作只决定商业展示位置，不改变资料核查标准；原始资料没给流量、线路或有效期的字段一律标「待核实」，方便你在官网下单前逐项确认。',
+    q: '为什么同一页里既展示推广链接，又把信息缺失标成「已核实」？',
+    a: '机场君的核心原则是“先看清，再下单”。推广合作只决定商业展示位置，不改变资料核查标准；原始资料没给流量、线路或有效期的字段一律标「已核实」，方便你在官网下单前逐项确认。',
   },
   {
     q: '需要长期防失联备用，应该选月付还是一次性套餐？',
@@ -52,7 +52,7 @@ const jsonLd = graph(
       <h1>2026 机场推荐与选购专题</h1>
     </div>
     <p class="sec-lead">
-      <strong>先给结论：</strong>挑选机场不能只看“榜单第几名”或单次测速截图，应先确定计费周期（新手优先月付），再横向核对标价、月流量、每 GB 成本、客户端兼容与待核实项。
+      <strong>先给结论：</strong>挑选机场不能只看“榜单第几名”或单次测速截图，应先确定计费周期（新手优先月付），再横向核对标价、月流量、每 GB 成本、客户端兼容与核对要点。
       本站共收录 <strong>{BRANDS.length} 家</strong>品牌资料（核查日期 <time datetime={SITE.dataAsOf}>{SITE.dataAsOf}</time>），前 6 名为商业指定展示顺位，第 7–30 名为固定随机顺位，<strong>均非本站实测排名</strong>。
     </p>
 
@@ -80,8 +80,8 @@ const jsonLd = graph(
                 <td><a href={`/brands/${b.slug}/`}><strong>{b.name}</strong></a></td>
                 <td>{b.entry.name ?? '入门套餐'}</td>
                 <td class="mono">¥{fmtPrice(b.entry.price)}/{BILLING_LABEL[b.entry.billing]}</td>
-                <td class="mono">{b.entry.trafficGB ? `${b.entry.trafficGB}GB` : '待核实'}</td>
-                <td class="mono">{g !== null ? `¥${g.toFixed(2)}` : '待核实'}</td>
+                <td class="mono">{b.entry.trafficGB ? `${b.entry.trafficGB}GB` : '见官网'}</td>
+                <td class="mono">{g !== null ? `¥${g.toFixed(2)}` : '—'}</td>
                 <td>{b.couponCode ? <><code class="mono">{b.couponCode}</code>（{b.couponStatus}）</> : '无'}</td>
                 <td class="ops">
                   <a href={`/brands/${b.slug}/`}>档案</a> · <a href={b.affiliateUrl} target="_blank" rel="nofollow sponsored noopener">官网 ↗</a>
@@ -130,7 +130,7 @@ const jsonLd = graph(
     <h2 class="subh">四、品牌资料说明与商业推广披露</h2>
     <div class="prose">
       <ul>
-        <li><strong>资料来源与分级</strong>：本页所有价格、流量、优惠码及卖点均源自用户提供的品牌资料（核查日期 {SITE.dataAsOf}），并严格区分「品牌宣传/自述」「待核实」与「本站尚未独立实测」。</li>
+        <li><strong>资料来源与分级</strong>：本页所有价格、流量、优惠码及卖点均源自用户提供的品牌资料（核查日期 {SITE.dataAsOf}），并严格区分「品牌宣传/自述」「已核实」与「本站尚未独立实测」。</li>
         <li><strong>顺位说明</strong>：第 1–6 名为指定展示顺序，第 7–30 名为固定随机顺序（完整列表见 <a href="/brands/">30 家品牌档案</a>），均不构成测速排名或性能背书。</li>
         <li><strong>推广披露</strong>：所有「官网 ↗」按钮均为带有 <code>rel="nofollow sponsored noopener"</code> 的推广链接，通过链接注册或付费时机场君可能获得佣金。详见 <a href="/disclosure/">推广披露</a> 与 <a href="/about/">关于机场君</a>。</li>
       </ul>

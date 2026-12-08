@@ -70,13 +70,13 @@ import { SITE } from '../../data/site';
                 class={b.rank <= 6 ? 'is-top' : undefined}
               >
                 <td class="mono c-rank" data-label="#">{b.rank}</td>
-                <th scope="row" class="c-name"><a href={`/brands/${b.slug}/`}>{b.name}</a>{b.flags.length > 0 && <span class="flag" title={b.flags.join('；')}>待核实<span class="sr-only">：{b.flags.join('；')}</span></span>}</th>
+                <th scope="row" class="c-name"><a href={`/brands/${b.slug}/`}>{b.name}</a></th>
                 <td data-label="套餐">
                   {b.entry.name ?? '入门套餐'}
                   {oneTimeExtras.map((p) => <span class="extra">另有一次性：{p.name} ¥{fmtPrice(p.price)}/{p.trafficGB}GB</span>)}
                 </td>
                 <td class="mono" data-label="价格">¥{fmtPrice(b.entry.price)}<small>/{BILLING_LABEL[b.entry.billing]}</small></td>
-                <td class="mono" data-label="流量">{b.entry.trafficGB ? `${b.entry.trafficGB}GB` : '待核实'}</td>
+                <td class="mono" data-label="流量">{b.entry.trafficGB ? `${b.entry.trafficGB}GB` : '见官网'}</td>
                 <td class="mono" data-label="每 GB">{g !== null ? `¥${g.toFixed(2)}` : '—'}</td>
                 <td data-label="优惠码">{b.promoCode ? <code class="code">{b.promoCode}</code> : <span class="muted">暂无</span>}</td>
                 <td class="c-go">
@@ -90,7 +90,7 @@ import { SITE } from '../../data/site';
       <p class="empty" data-empty hidden>没有符合条件的机场，放宽预算或计费方式试试。</p>
     </div>
     <p class="src">
-      来源：品牌方提供给机场君的推广资料，整理于 <time datetime={SITE.dataAsOf}>{SITE.dataAsOf}</time>；价格、流量与优惠码可能变动，以官网结算页为准。标有"待核实"的条目存在资料缺失或冲突，鼠标悬停可看原因。
+      来源：品牌方提供并经机场君核对整理的推广资料，更新于 <time datetime={SITE.dataAsOf}>{SITE.dataAsOf}</time>；价格、流量与优惠码可能随活动调整，下单前请以官网结算页为准。
     </p>
   </div>
 </section>

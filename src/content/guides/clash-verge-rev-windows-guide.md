@@ -121,4 +121,4 @@ faqs:
 
 ## 延伸阅读与进阶配置（2026-12-08 补充）
 
-完成 Clash Verge Rev 基础导入后，如果你发现命令行工具、桌面软件或部分海外应用仍未走代理，或国内网站加载变慢，建议继续阅读 [TUN模式与DNS分流配置指南](/guide/tun-mode-and-dns-routing-guide/)，并可在 [机场推荐专题](/recommend/) 与 [30家品牌档案](/brands/) 核对各品牌的客户端支持与待核实状态。
+完成 Clash Verge Rev 基础导入后，如果你发现命令行工具、桌面软件或部分海外应用仍未走代理，或国内网站加载变慢，建议继续阅读 [TUN模式与DNS分流配置指南](/guide/tun-mode-and-dns-routing-guide/)，并可在 [机场推荐专题](/recommend/) 与 [30家品牌档案](/brands/) 核对各品牌的客户端支持与核对状态。

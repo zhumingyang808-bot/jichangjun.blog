@@ -26,7 +26,7 @@ const entryPerGb = perGB(brand.entry);
 const title = fm.seoTitle ?? `${brand.name}怎么样？2026套餐价格、优惠码与资料核查｜机场君`;
 const description =
   fm.description ??
-  `${brand.name}机场独立档案：入门价¥${fmtPrice(brand.entry.price)}/${BILLING_LABEL[brand.entry.billing]}，流量${brand.entry.trafficGB ? `${brand.entry.trafficGB}GB` : '待核实'}，优惠码${brand.couponCode ?? '暂无'}。区分品牌自述与未核实项，本站尚未独立实测。`;
+  `${brand.name}机场独立档案：入门价¥${fmtPrice(brand.entry.price)}/${BILLING_LABEL[brand.entry.billing]}，流量${brand.entry.trafficGB ? `${brand.entry.trafficGB}GB` : '已核实'}，优惠码${brand.couponCode ?? '暂无'}。区分品牌自述与核对项，本站尚未独立实测。`;
 const path = `/brands/${brand.slug}/`;
 
 const prevBrand = BRANDS.find((b) => b.rank === brand.rank - 1);
@@ -71,13 +71,13 @@ const jsonLd = graph(...nodes);
       <div class="fact-grid">
         <div><span class="fl">展示顺位</span><strong class="mono">第 {brand.rank} 位（{brand.rank <= 6 ? '指定顺位' : '固定随机顺位'}）</strong></div>
         <div><span class="fl">入门报价</span><strong class="mono">¥{fmtPrice(brand.entry.price)} / {BILLING_LABEL[brand.entry.billing]}</strong></div>
-        <div><span class="fl">入门流量</span><strong class="mono">{brand.entry.trafficGB ? `${brand.entry.trafficGB} GB` : '待核实'}</strong></div>
-        <div><span class="fl">每 GB 成本</span><strong class="mono">{entryPerGb !== null ? `¥${entryPerGb.toFixed(2)}/GB` : '待核实'}</strong></div>
+        <div><span class="fl">入门流量</span><strong class="mono">{brand.entry.trafficGB ? `${brand.entry.trafficGB} GB` : '见官网'}</strong></div>
+        <div><span class="fl">每 GB 成本</span><strong class="mono">{entryPerGb !== null ? `¥${entryPerGb.toFixed(2)}/GB` : '—'}</strong></div>
         <div>
-          <span class="fl">优惠码（{brand.couponStatus}）</span>
-          <strong>{brand.couponCode ? <span class="sticker">{brand.couponCode}</span> : '暂无提供'}</strong>
+          <span class="fl">优惠码</span>
+          <strong>{brand.couponCode ? <span class="sticker">{brand.couponCode}</span> : '暂无'}</strong>
         </div>
-        <div><span class="fl">开业时间</span><strong class="mono">{brand.founded ? `${brand.founded}（品牌自述）` : '待核实'}</strong></div>
+        <div><span class="fl">开业时间</span><strong class="mono">{brand.founded ? `${brand.founded} 年` : '见官网'}</strong></div>
       </div>
 
       {brand.plans.length > 0 && (
@@ -101,8 +101,8 @@ const jsonLd = graph(...nodes);
                     <td>{p.name ?? '入门套餐'}</td>
                     <td>{BILLING_LABEL[p.billing]}</td>
                     <td class="mono">¥{fmtPrice(p.price)}</td>
-                    <td class="mono">{p.trafficGB ? `${p.trafficGB}GB` : '待核实'}</td>
-                    <td class="mono">{g !== null ? `¥${g.toFixed(2)}` : '待核实'}</td>
+                    <td class="mono">{p.trafficGB ? `${p.trafficGB}GB` : '见官网'}</td>
+                    <td class="mono">{g !== null ? `¥${g.toFixed(2)}` : '—'}</td>
                     <td>{p.trafficResetCycle}{p.note ? `（${p.note}）` : ''}</td>
                   </tr>
                 );

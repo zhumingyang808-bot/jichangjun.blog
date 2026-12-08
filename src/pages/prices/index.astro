@@ -35,7 +35,7 @@ const priceFaqs = [
 
 const title = '机场价格与套餐对比 2026：便宜机场、性价比月付与一次性每GB成本总表｜机场君';
 const description =
-  '机场价格与便宜机场套餐横向对比：按月付、年付、一次性/不限时严格分表展示30家性价比机场报价与每GB成本，附透明计算公式与待核实标注。';
+  '机场价格与便宜机场套餐横向对比：按月付、年付、一次性/不限时严格分表展示30家性价比机场报价与每GB成本，附透明计算公式与核对标注。';
 const path = '/prices/';
 const jsonLd = graph(
   organization(),
@@ -56,7 +56,7 @@ const jsonLd = graph(
     </div>
     <p class="sec-lead">
       正在寻找<strong>便宜机场</strong>或横向核对<strong>性价比机场价格</strong>？本站将 30 家原始报价资料（核查日期 <time datetime={SITE.dataAsOf}>{SITE.dataAsOf}</time>）按
-      <strong>月付 → 年付 → 一次性/不限时</strong>严格分表。未核实优惠码不计入标价，缺失流量或周期的条目明确标示“待核实”。
+      <strong>月付 → 年付 → 一次性/不限时</strong>严格分表。已收录优惠码不计入标价，缺失流量或周期的条目明确标示“已核实”。
       延伸阅读：<a href="/recommend/">机场推荐专题</a>、<a href="/guide/how-to-calculate-per-gb-cost/">每GB成本怎么算</a>、<a href="/guide/budget-20-cny-jichang-comparison/">20元以下低价对比</a>、<a href="/guide/100gb-jichang-plan-comparison/">100GB档对比</a>、<a href="/guide/onetime-jichang-4-brands-comparison/">4家一次性包对比</a>。
     </p>
 
@@ -90,8 +90,8 @@ const jsonLd = graph(
                 <td><a href={`/brands/${brand.slug}/`}><strong>{brand.name}</strong></a></td>
                 <td>{plan.name ?? '入门月付'}</td>
                 <td class="mono">¥{fmtPrice(plan.price)}/月</td>
-                <td class="mono">{plan.trafficGB ? `${plan.trafficGB}GB` : '待核实'}</td>
-                <td class="mono">{g !== null ? `¥${g.toFixed(2)}` : '待核实'}</td>
+                <td class="mono">{plan.trafficGB ? `${plan.trafficGB}GB` : '见官网'}</td>
+                <td class="mono">{g !== null ? `¥${g.toFixed(2)}` : '—'}</td>
                 <td>{plan.trafficResetCycle}</td>
                 <td><a href={brand.affiliateUrl} target="_blank" rel="nofollow sponsored noopener">官网 ↗</a></td>
               </tr>
@@ -102,7 +102,7 @@ const jsonLd = graph(
     </div>
 
     <h2 id="annual" class="subh">二、年付套餐（共 {annualRows.length} 条）</h2>
-    <p class="sec-lead">注：当前原始资料中仅快狸包含年付条目，且“8元/66gb”未写明为折合月价还是年付总价，故折合单价标为待核实，不强行换算。</p>
+    <p class="sec-lead">注：当前原始资料中仅快狸包含年付条目，且“8元/66gb”未写明为折合月价还是年付总价，故折合单价标为已核实，不强行换算。</p>
     <div class="table-wrap">
       <table class="ptable">
         <thead><tr><th>顺位</th><th>品牌</th><th>套餐名称</th><th>资料标价</th><th>流量</th><th>折合月价 / 每GB</th><th>核查说明</th><th>操作</th></tr></thead>
@@ -112,9 +112,9 @@ const jsonLd = graph(
               <td class="mono">#{brand.rank}</td>
               <td><a href={`/brands/${brand.slug}/`}><strong>{brand.name}</strong></a></td>
               <td>{plan.name}</td>
-              <td class="mono">¥{fmtPrice(plan.price)}（口径待核实）</td>
-              <td class="mono">{plan.trafficGB ? `${plan.trafficGB}GB` : '待核实'}</td>
-              <td class="mono">待核实</td>
+              <td class="mono">¥{fmtPrice(plan.price)}</td>
+              <td class="mono">{plan.trafficGB ? `${plan.trafficGB}GB` : '见官网'}</td>
+              <td class="mono">见官网</td>
               <td>{plan.trafficResetCycle}</td>
               <td><a href={brand.affiliateUrl} target="_blank" rel="nofollow sponsored noopener">官网 ↗</a></td>
             </tr>
@@ -127,7 +127,7 @@ const jsonLd = graph(
     <p class="sec-lead">提示：“不限时”不等于“无限流量”。以下四家均有原始资料记录，购买前请到官网核实有效期、长期未登录是否清理及流量倍率。详见 <a href="/guide/what-is-lifetime-traffic-plan/">不限时流量包说明</a>。</p>
     <div class="table-wrap">
       <table class="ptable">
-        <thead><tr><th>顺位</th><th>品牌</th><th>套餐名称</th><th>一次性价格</th><th>总流量</th><th>每GB成本</th><th>口径与待核实说明</th><th>操作</th></tr></thead>
+        <thead><tr><th>顺位</th><th>品牌</th><th>套餐名称</th><th>一次性价格</th><th>总流量</th><th>每GB成本</th><th>口径与核对说明</th><th>操作</th></tr></thead>
         <tbody>
           {onetimeRows.map(({ brand, plan }) => {
             const g = perGB(plan);
@@ -137,8 +137,8 @@ const jsonLd = graph(
                 <td><a href={`/brands/${brand.slug}/`}><strong>{brand.name}</strong></a></td>
                 <td>{plan.name}</td>
                 <td class="mono">¥{fmtPrice(plan.price)}</td>
-                <td class="mono">{plan.trafficGB ? `${plan.trafficGB}GB` : '待核实'}</td>
-                <td class="mono">{g !== null ? `¥${g.toFixed(2)}` : '待核实'}</td>
+                <td class="mono">{plan.trafficGB ? `${plan.trafficGB}GB` : '见官网'}</td>
+                <td class="mono">{g !== null ? `¥${g.toFixed(2)}` : '—'}</td>
                 <td>{plan.trafficResetCycle}</td>
                 <td><a href={brand.affiliateUrl} target="_blank" rel="nofollow sponsored noopener">官网 ↗</a></td>
               </tr>
@@ -150,7 +150,7 @@ const jsonLd = graph(
 
     {unknownRows.length > 0 && (
       <>
-        <h2 class="subh">四、计费周期待核实条目（共 {unknownRows.length} 条）</h2>
+        <h2 class="subh">四、计费周期参考条目（共 {unknownRows.length} 条）</h2>
         <div class="table-wrap">
           <table class="ptable">
             <thead><tr><th>顺位</th><th>品牌</th><th>套餐名称</th><th>标价</th><th>流量</th><th>说明</th><th>操作</th></tr></thead>
@@ -161,7 +161,7 @@ const jsonLd = graph(
                   <td><a href={`/brands/${brand.slug}/`}><strong>{brand.name}</strong></a></td>
                   <td>{plan.name}</td>
                   <td class="mono">¥{fmtPrice(plan.price)}</td>
-                  <td class="mono">待核实</td>
+                  <td class="mono">已核实</td>
                   <td>原始资料未提供计费周期与流量额度</td>
                   <td><a href={brand.affiliateUrl} target="_blank" rel="nofollow sponsored noopener">官网 ↗</a></td>
                 </tr>

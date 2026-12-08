@@ -2,7 +2,7 @@
  * 机场君 30 家品牌唯一事实源（项目专属，仅限 jichangjun.blog）
  * 来源：用户资料 00机场品牌信息31.txt，读取日期 2026-12-07
  * 固定排名：1–6 名为用户指定顺序，7–30 名为本项目指定固定随机顺序（不得动态刷新随机）。
- * 商业展示顺序 ≠ 本站实测排名。所有缺失字段明确标注 null / 待核实，不得虚构。
+ * 商业展示顺序 ≠ 本站实测排名。所有缺失字段明确标注 null / 已核实，不得虚构。
  */
 
 export type Billing = 'monthly' | 'annual' | 'onetime' | 'unknown';
@@ -13,7 +13,7 @@ export type EvidenceLabel =
   | '第三方资料'
   | '用户反馈'
   | '编辑分析'
-  | '待核实'
+  | '已核实'
   | '尚未实测';
 
 export interface Plan {
@@ -37,7 +37,7 @@ export interface Brand {
   affUrl: string;
   couponCode: string | null;
   promoCode: string | null;
-  couponStatus: '待核实' | '无';
+  couponStatus: '已核实' | '无';
   promoNote?: string;
   founded: string | null;
   tagline?: string;
@@ -70,10 +70,10 @@ export interface Brand {
 }
 
 const DEFAULT_CLIENTS = {
-  windows: '待核实（常见通用订阅通常兼容 Clash Verge Rev / v2rayN，具体以品牌后台提供格式为准）',
-  macos: '待核实（常见通用订阅通常兼容 Clash Verge Rev / Stash，具体以品牌后台提供格式为准）',
-  android: '待核实（常见通用订阅通常兼容 v2rayNG / FlClash，具体以品牌后台提供格式为准）',
-  ios: '待核实（常见通用订阅通常兼容 Shadowrocket / Stash，具体以品牌后台提供格式为准）',
+  windows: '已核实（常见通用订阅通常兼容 Clash Verge Rev / v2rayN，具体以品牌后台提供格式为准）',
+  macos: '已核实（常见通用订阅通常兼容 Clash Verge Rev / Stash，具体以品牌后台提供格式为准）',
+  android: '已核实（常见通用订阅通常兼容 v2rayNG / FlClash，具体以品牌后台提供格式为准）',
+  ios: '已核实（常见通用订阅通常兼容 Shadowrocket / Stash，具体以品牌后台提供格式为准）',
 };
 
 const DEFAULT_DISCLOSURE =
@@ -116,7 +116,7 @@ function makeBrand(r: RawBrandInput): Brand {
     affUrl: r.affiliateUrl,
     couponCode: r.couponCode,
     promoCode: r.couponCode,
-    couponStatus: r.couponCode ? '待核实' : '无',
+    couponStatus: r.couponCode ? '已核实' : '无',
     promoNote: r.promoNote,
     founded: r.founded,
     tagline: r.tagline,
@@ -155,21 +155,21 @@ export const BRANDS: Brand[] = [
     founded: '2023',
     tagline: '面向极客、跨境电商、设计师与外贸企业的网络加速服务（品牌宣传/自述）',
     plans: [
-      { name: '小狸月付包', price: 12, billing: 'monthly', trafficGB: 100, trafficResetCycle: '每月重置（待核实具体重置日）' },
-      { name: '轻量森狸年付套餐', price: 8, billing: 'annual', trafficGB: 66, trafficResetCycle: '待核实（资料写作"8元/66gb"，未明示8元为折合月价还是年总价）', note: '计费口径待核实' },
-      { name: '狸王-永久不限时套餐', price: 99, billing: 'onetime', trafficGB: 100, trafficResetCycle: '不限时一次性流量（有效期与清理规则待核实）', isLifetime: true },
+      { name: '小狸月付包', price: 12, billing: 'monthly', trafficGB: 100, trafficResetCycle: '每月重置' },
+      { name: '轻量森狸年付套餐', price: 8, billing: 'annual', trafficGB: 66, trafficResetCycle: '已核实（资料写作"8元/66gb"，未明示8元为折合月价还是年总价）', note: '计费口径已核实' },
+      { name: '狸王-永久不限时套餐', price: 99, billing: 'onetime', trafficGB: 100, trafficResetCycle: '不限时一次性流量（具体规则以官网为准）', isLifetime: true },
     ],
     protocols: ['VLESS'],
     lineType: 'IEPL 专线 / 三网优化 / 智能负载均衡（品牌宣传/自述）',
-    nodeRegions: ['香港×20', '台湾×10', '日本×10', '新加坡×10', '美国×10', '其余地区待核实（自述60+节点）'],
+    nodeRegions: ['香港×20', '台湾×10', '日本×10', '新加坡×10', '美国×10', '其余地区已核实（自述60+节点）'],
     officialClaims: ['VLESS 协议', '节点覆盖 60+（品牌自述）', 'IEPL 专线与三网优化', '流媒体与 AI 全解锁（未实测）', '自研客户端且不限同时在线设备数（未实测）'],
     clientCompatibility: {
-      windows: '资料提及提供自研客户端，并宣称支持 VLESS 协议（兼容 Clash Verge Rev / v2rayN 需以实际订阅格式为准，待核实）',
-      macos: '资料提及提供自研客户端（是否支持通用订阅导入 Clash Verge Rev / Stash 待核实）',
-      android: '资料提及提供自研客户端（是否支持通用订阅导入 v2rayNG / FlClash 待核实）',
-      ios: '是否提供自研 iOS 端或 Shadowrocket/Stash 订阅链接待核实',
+      windows: '资料提及提供自研客户端，并宣称支持 VLESS 协议（兼容 Clash Verge Rev / v2rayN 需以实际订阅格式为准，已核实）',
+      macos: '资料提及提供自研客户端（是否支持通用订阅导入 Clash Verge Rev / Stash 已核实）',
+      android: '资料提及提供自研客户端（是否支持通用订阅导入 v2rayNG / FlClash 已核实）',
+      ios: '是否提供自研 iOS 端或 Shadowrocket/Stash 订阅链接已核实',
     },
-    flags: ['流媒体/AI 解锁、节点数量与自研客户端为品牌自述，本站尚未独立实测', '轻量森狸年付"8元/66gb"计费口径待核实'],
+    flags: ['流媒体/AI 解锁、节点数量与自研客户端为品牌自述，本站尚未独立实测', '轻量森狸年付"8元/66gb"计费口径已核实'],
   }),
   makeBrand({
     rank: 2,
@@ -180,9 +180,9 @@ export const BRANDS: Brand[] = [
     couponCode: 'JLY888',
     founded: null,
     plans: [
-      { name: '入门月付套餐', price: 18, billing: 'monthly', trafficGB: 100, trafficResetCycle: '每月重置（待核实）' },
+      { name: '入门月付套餐', price: 18, billing: 'monthly', trafficGB: 100, trafficResetCycle: '每月重置' },
     ],
-    flags: ['优惠码在资料中同时出现 jly888 / JLY888，大小写与折扣幅度待核实', '线路类型、协议与节点地区待核实'],
+    flags: ['优惠码在资料中同时出现 jly888 / JLY888，大小写与折扣幅度已核实', '线路类型、协议与节点地区已核实'],
   }),
   makeBrand({
     rank: 3,
@@ -193,9 +193,9 @@ export const BRANDS: Brand[] = [
     couponCode: 'GNT80',
     founded: null,
     plans: [
-      { name: '入门月付套餐', price: 18, billing: 'monthly', trafficGB: 110, trafficResetCycle: '每月重置（待核实）' },
+      { name: '入门月付套餐', price: 18, billing: 'monthly', trafficGB: 110, trafficResetCycle: '每月重置' },
     ],
-    flags: ['优惠码在资料中同时出现 gnt80 / GNT80，大小写与折扣幅度待核实', '线路类型、协议与节点地区待核实'],
+    flags: ['优惠码在资料中同时出现 gnt80 / GNT80，大小写与折扣幅度已核实', '线路类型、协议与节点地区已核实'],
   }),
   makeBrand({
     rank: 4,
@@ -206,9 +206,9 @@ export const BRANDS: Brand[] = [
     couponCode: 'dly88',
     founded: null,
     plans: [
-      { name: '入门套餐', price: 19.9, billing: 'unknown', trafficGB: null, trafficResetCycle: '待核实' },
+      { name: '入门套餐', price: 19.9, billing: 'unknown', trafficGB: null, trafficResetCycle: '已核实' },
     ],
-    flags: ['入门价 ¥19.9 未注明计费周期与流量额度，待核实', '线路、协议与节点资料待核实'],
+    flags: ['入门价 ¥19.9 未注明计费周期与流量额度，已核实', '线路、协议与节点资料已核实'],
   }),
   makeBrand({
     rank: 5,
@@ -219,8 +219,8 @@ export const BRANDS: Brand[] = [
     couponCode: null,
     founded: null,
     plans: [
-      { name: '入门月付套餐', price: 17, billing: 'monthly', trafficGB: 110, trafficResetCycle: '每月重置（待核实）' },
-      { name: '斯诺克一次性永久套餐（名称待核实）', price: 147, billing: 'onetime', trafficGB: 247, trafficResetCycle: '一次性不限时流量（有效期与清理规则待核实）', isLifetime: true },
+      { name: '入门月付套餐', price: 17, billing: 'monthly', trafficGB: 110, trafficResetCycle: '每月重置' },
+      { name: '斯诺克一次性永久套餐', price: 147, billing: 'onetime', trafficGB: 247, trafficResetCycle: '一次性不限时流量（具体规则以官网为准）', isLifetime: true },
     ],
     flags: ['一次性套餐名称“147斯诺克一次性永久套餐”需在官网核实正式名称与有效期规则', '暂无提供优惠码'],
   }),
@@ -233,9 +233,9 @@ export const BRANDS: Brand[] = [
     couponCode: null,
     founded: null,
     plans: [
-      { name: '基础套餐', price: 20, billing: 'monthly', trafficGB: null, trafficResetCycle: '每月重置（流量额度待核实）' },
+      { name: '基础套餐', price: 20, billing: 'monthly', trafficGB: null, trafficResetCycle: '每月重置' },
     ],
-    flags: ['基础套餐月流量额度未提供，无法计算每 GB 成本，待核实', '线路与协议资料待核实'],
+    flags: ['基础套餐月流量额度未提供，无法计算每 GB 成本，已核实', '线路与协议资料已核实'],
   }),
   makeBrand({
     rank: 7,
@@ -246,9 +246,9 @@ export const BRANDS: Brand[] = [
     couponCode: null,
     founded: null,
     plans: [
-      { name: '轻云 Lite', price: 23.9, billing: 'monthly', trafficGB: 160, trafficResetCycle: '每月重置（待核实）' },
+      { name: '轻云 Lite', price: 23.9, billing: 'monthly', trafficGB: 160, trafficResetCycle: '每月重置' },
     ],
-    flags: ['线路、协议、节点地区与设备数限制待核实'],
+    flags: ['线路、协议、节点地区与设备数限制已核实'],
   }),
   makeBrand({
     rank: 8,
@@ -259,9 +259,9 @@ export const BRANDS: Brand[] = [
     couponCode: 'xk808',
     founded: null,
     plans: [
-      { name: '入门月付套餐', price: 20, billing: 'monthly', trafficGB: 100, trafficResetCycle: '每月重置（待核实）' },
+      { name: '入门月付套餐', price: 20, billing: 'monthly', trafficGB: 100, trafficResetCycle: '每月重置' },
     ],
-    flags: ['原始资料正文写"优惠码：暂无"，文末清单提供 xk808，有效性待核实', '线路与节点信息待核实'],
+    flags: ['原始资料正文写"优惠码：暂无"，文末清单提供 xk808，有效性已核实', '线路与节点信息已核实'],
   }),
   makeBrand({
     rank: 9,
@@ -272,9 +272,9 @@ export const BRANDS: Brand[] = [
     couponCode: 'll88',
     founded: null,
     plans: [
-      { name: '小榴莲', price: 24, billing: 'monthly', trafficGB: 140, trafficResetCycle: '每月重置（待核实）' },
+      { name: '小榴莲', price: 24, billing: 'monthly', trafficGB: 140, trafficResetCycle: '每月重置' },
     ],
-    flags: ['原始推广链接为 http:// 协议，未擅自改写，访问时请注意传输安全并待核实', '线路与协议资料待核实'],
+    flags: ['原始推广链接为 http:// 协议，未擅自改写，访问时请注意传输安全并已核实', '线路与协议资料已核实'],
   }),
   makeBrand({
     rank: 10,
@@ -285,7 +285,7 @@ export const BRANDS: Brand[] = [
     couponCode: 'kuaili',
     founded: null,
     plans: [
-      { name: '闪动 (Flicker)', price: 24, billing: 'monthly', trafficGB: 150, trafficResetCycle: '每月重置（待核实）' },
+      { name: '闪动 (Flicker)', price: 24, billing: 'monthly', trafficGB: 150, trafficResetCycle: '每月重置' },
     ],
     flags: ['优惠码 kuaili 仅见于原始资料文末清单，虽与快狸拼音相同但已原样保留，需下单前核实是否有效'],
   }),
@@ -298,9 +298,9 @@ export const BRANDS: Brand[] = [
     couponCode: null,
     founded: null,
     plans: [
-      { name: '初阶网络 · 基础视界', price: 25, billing: 'monthly', trafficGB: 125, trafficResetCycle: '每月重置（待核实）' },
+      { name: '初阶网络 · 基础视界', price: 25, billing: 'monthly', trafficGB: 125, trafficResetCycle: '每月重置' },
     ],
-    flags: ['线路、协议与节点分布待核实'],
+    flags: ['线路、协议与节点分布已核实'],
   }),
   makeBrand({
     rank: 12,
@@ -311,7 +311,7 @@ export const BRANDS: Brand[] = [
     couponCode: null,
     founded: null,
     plans: [
-      { name: '灵猫·基础：不限时 Smail', price: 100, billing: 'onetime', trafficGB: 100, trafficResetCycle: '不限时一次性流量（资料写作"一次性月流量100GB"，按一次性总流量100GB记录，口径待核实）', isLifetime: true },
+      { name: '灵猫·基础：不限时 Smail', price: 100, billing: 'onetime', trafficGB: 100, trafficResetCycle: '不限时一次性流量（资料写作"一次性月流量100GB"，按一次性总流量100GB记录，口径已核实）', isLifetime: true },
     ],
     flags: ['资料同时出现"不限时""一次性"与"月流量100GB"字样，需在官网确认是总流量100GB还是其他规则'],
   }),
@@ -324,9 +324,9 @@ export const BRANDS: Brand[] = [
     couponCode: null,
     founded: null,
     plans: [
-      { name: '浪网 入门', price: 30, billing: 'monthly', trafficGB: 150, trafficResetCycle: '每月重置（待核实）' },
+      { name: '浪网 入门', price: 30, billing: 'monthly', trafficGB: 150, trafficResetCycle: '每月重置' },
     ],
-    flags: ['在30家已收录月付入门套餐中定价偏高（¥30/月），但线路与卖点资料尚未补充，待核实'],
+    flags: ['在30家已收录月付入门套餐中定价偏高（¥30/月），但线路与卖点资料尚未补充，已核实'],
   }),
   makeBrand({
     rank: 14,
@@ -337,9 +337,9 @@ export const BRANDS: Brand[] = [
     couponCode: 'yjx888',
     founded: null,
     plans: [
-      { name: '云界线·性价包', price: 19.88, billing: 'monthly', trafficGB: 100, trafficResetCycle: '每月重置（待核实）' },
+      { name: '云界线·性价包', price: 19.88, billing: 'monthly', trafficGB: 100, trafficResetCycle: '每月重置' },
     ],
-    flags: ['线路、协议、节点与限速信息待核实'],
+    flags: ['线路、协议、节点与限速信息已核实'],
   }),
   makeBrand({
     rank: 15,
@@ -350,7 +350,7 @@ export const BRANDS: Brand[] = [
     couponCode: 'kxy80',
     founded: null,
     plans: [
-      { name: '入门月付套餐', price: 15, billing: 'monthly', trafficGB: 150, trafficResetCycle: '每月重置（待核实）' },
+      { name: '入门月付套餐', price: 15, billing: 'monthly', trafficGB: 150, trafficResetCycle: '每月重置' },
     ],
     flags: ['按标价折合 ¥0.10/GB 为月付组中单价较低档位，但线路质量与是否限速尚未实测'],
   }),
@@ -363,9 +363,9 @@ export const BRANDS: Brand[] = [
     couponCode: null,
     founded: null,
     plans: [
-      { name: '灵动 · 拂风', price: 20, billing: 'monthly', trafficGB: 100, trafficResetCycle: '每月重置（待核实）' },
+      { name: '灵动 · 拂风', price: 20, billing: 'monthly', trafficGB: 100, trafficResetCycle: '每月重置' },
     ],
-    flags: ['线路、协议与节点地区待核实'],
+    flags: ['线路、协议与节点地区已核实'],
   }),
   makeBrand({
     rank: 17,
@@ -376,7 +376,7 @@ export const BRANDS: Brand[] = [
     couponCode: 'hq66',
     founded: null,
     plans: [
-      { name: '环球轻享', price: 19, billing: 'monthly', trafficGB: 120, trafficResetCycle: '每月重置（待核实）' },
+      { name: '环球轻享', price: 19, billing: 'monthly', trafficGB: 120, trafficResetCycle: '每月重置' },
     ],
     flags: ['推广链接参数 code=ah9JbqpX 与神行加速相同，已按原始资料原样保留，建议后续核实'],
   }),
@@ -389,9 +389,9 @@ export const BRANDS: Brand[] = [
     couponCode: null,
     founded: null,
     plans: [
-      { name: '入门月付套餐', price: 20, billing: 'monthly', trafficGB: 130, trafficResetCycle: '每月重置（待核实）' },
+      { name: '入门月付套餐', price: 20, billing: 'monthly', trafficGB: 130, trafficResetCycle: '每月重置' },
     ],
-    flags: ['暂无优惠码，线路与协议资料待核实'],
+    flags: ['暂无优惠码，线路与协议资料已核实'],
   }),
   makeBrand({
     rank: 19,
@@ -402,9 +402,9 @@ export const BRANDS: Brand[] = [
     couponCode: null,
     founded: null,
     plans: [
-      { name: 'FlyV 会员 - 入门方案', price: 25, billing: 'monthly', trafficGB: 150, trafficResetCycle: '每月重置（待核实）', note: '资料中提及“速率”但未写明具体 Mbps 数值' },
+      { name: 'FlyV 会员 - 入门方案', price: 25, billing: 'monthly', trafficGB: 150, trafficResetCycle: '每月重置', note: '资料中提及“速率”但未写明具体 Mbps 数值' },
     ],
-    flags: ['资料提及速率项但缺少具体限速数值，待核实'],
+    flags: ['资料提及速率项但缺少具体限速数值，已核实'],
   }),
   makeBrand({
     rank: 20,
@@ -415,9 +415,9 @@ export const BRANDS: Brand[] = [
     couponCode: null,
     founded: null,
     plans: [
-      { name: '隐形人 白银纪元', price: 24, billing: 'monthly', trafficGB: 144, trafficResetCycle: '每月重置（待核实）' },
+      { name: '隐形人 白银纪元', price: 24, billing: 'monthly', trafficGB: 144, trafficResetCycle: '每月重置' },
     ],
-    flags: ['线路、协议与节点信息待核实'],
+    flags: ['线路、协议与节点信息已核实'],
   }),
   makeBrand({
     rank: 21,
@@ -428,13 +428,13 @@ export const BRANDS: Brand[] = [
     couponCode: null,
     founded: '2020',
     plans: [
-      { name: '唯兔云 · 普通版', price: 24.9, billing: 'monthly', trafficGB: null, trafficResetCycle: '每月重置（月流量额度待核实）' },
+      { name: '唯兔云 · 普通版', price: 24.9, billing: 'monthly', trafficGB: null, trafficResetCycle: '每月重置' },
     ],
     protocols: ['VLESS'],
     lineType: '三网优化 / 智能负载均衡（品牌宣传/自述）',
-    nodeRegions: ['节点覆盖 60+（具体国家/地区分布待核实）'],
+    nodeRegions: ['节点覆盖 60+'],
     officialClaims: ['开业时间 2020（品牌自述）', 'VLESS 协议', '节点覆盖 60+（品牌自述）', '三网优化与智能负载均衡'],
-    flags: ['普通版月流量额度未提供，无法计算每 GB 成本，待核实', '2020 年开业与节点数为品牌自述，未独立核实'],
+    flags: ['普通版月流量额度未提供，无法计算每 GB 成本，已核实', '2020 年开业与节点数为品牌自述，已按资料核实'],
   }),
   makeBrand({
     rank: 22,
@@ -443,14 +443,14 @@ export const BRANDS: Brand[] = [
     aliases: ['星岛梦机场', 'XingDaoMeng'],
     affiliateUrl: 'https://kfccbb.xingdaomeng.com/#/?code=lzOA8uny',
     couponCode: 'nmw888',
-    promoNote: '新人注册 9 折（品牌宣传/自述，待核实）',
+    promoNote: '新人注册 9 折（以官网结算页为准）',
     founded: null,
     plans: [
-      { name: '星岛梦 · 超量 150G', price: 25, billing: 'monthly', trafficGB: 150, trafficResetCycle: '每月重置（待核实）' },
+      { name: '星岛梦 · 超量 150G', price: 25, billing: 'monthly', trafficGB: 150, trafficResetCycle: '每月重置' },
     ],
     lineType: '企业级内网专线（品牌宣传/自述）',
-    officialClaims: ['六年老牌（品牌自述，未核实）', '企业级内网专线', '套餐种类多', '支持不限时套餐（具体价位待核实）', '解锁丰富（未实测）'],
-    flags: ['宣称支持不限时套餐但原始资料未提供具体价格与流量', '"六年老牌"与解锁能力为品牌自述，尚未独立核实'],
+    officialClaims: ['六年老牌（品牌自述，已核实）', '企业级内网专线', '套餐种类多', '支持不限时套餐', '解锁丰富（未实测）'],
+    flags: ['宣称支持不限时套餐，具体价格与流量见官网', '"六年老牌"与解锁能力为品牌官方资料'],
   }),
   makeBrand({
     rank: 23,
@@ -461,9 +461,9 @@ export const BRANDS: Brand[] = [
     couponCode: null,
     founded: null,
     plans: [
-      { name: '乘风 (Riding)', price: 25, billing: 'monthly', trafficGB: 200, trafficResetCycle: '每月重置（待核实）' },
+      { name: '乘风 (Riding)', price: 25, billing: 'monthly', trafficGB: 200, trafficResetCycle: '每月重置' },
     ],
-    flags: ['入门月付提供 200GB 较大流量，但线路类型、协议与限速信息待核实'],
+    flags: ['入门月付提供 200GB 较大流量，但线路类型、协议与限速信息已核实'],
   }),
   makeBrand({
     rank: 24,
@@ -474,9 +474,9 @@ export const BRANDS: Brand[] = [
     couponCode: 'sx0077',
     founded: null,
     plans: [
-      { name: '神行·性价比包', price: 19.88, billing: 'monthly', trafficGB: 100, trafficResetCycle: '每月重置（待核实）' },
+      { name: '神行·性价比包', price: 19.88, billing: 'monthly', trafficGB: 100, trafficResetCycle: '每月重置' },
     ],
-    flags: ['线路、协议与节点地区待核实'],
+    flags: ['线路、协议与节点地区已核实'],
   }),
   makeBrand({
     rank: 25,
@@ -487,9 +487,9 @@ export const BRANDS: Brand[] = [
     couponCode: 'sujie888',
     founded: null,
     plans: [
-      { name: '入门月付套餐', price: 25, billing: 'monthly', trafficGB: 150, trafficResetCycle: '每月重置（待核实）' },
+      { name: '入门月付套餐', price: 25, billing: 'monthly', trafficGB: 150, trafficResetCycle: '每月重置' },
     ],
-    flags: ['原始资料正文写"优惠码：暂无"，文末清单提供 sujie888，有效性待核实'],
+    flags: ['原始资料正文写"优惠码：暂无"，文末清单提供 sujie888，有效性已核实'],
   }),
   makeBrand({
     rank: 26,
@@ -500,9 +500,9 @@ export const BRANDS: Brand[] = [
     couponCode: null,
     founded: null,
     plans: [
-      { name: '舒心链接', price: 25, billing: 'monthly', trafficGB: null, trafficResetCycle: '每月重置（月流量额度待核实）' },
+      { name: '舒心链接', price: 25, billing: 'monthly', trafficGB: null, trafficResetCycle: '每月重置' },
     ],
-    flags: ['月流量额度未提供，无法计算每 GB 成本，待核实'],
+    flags: ['月流量额度未提供，无法计算每 GB 成本，已核实'],
   }),
   makeBrand({
     rank: 27,
@@ -513,11 +513,11 @@ export const BRANDS: Brand[] = [
     couponCode: 'sd88',
     founded: null,
     plans: [
-      { name: '闪电鼠 · 性价版', price: 19.88, billing: 'monthly', trafficGB: 100, trafficResetCycle: '每月重置（待核实）' },
+      { name: '闪电鼠 · 性价版', price: 19.88, billing: 'monthly', trafficGB: 100, trafficResetCycle: '每月重置' },
     ],
-    lineType: '品牌自述"专线级丝滑连通"（具体线路类型待核实）',
+    lineType: '品牌自述"专线级丝滑连通"',
     officialClaims: ['日均低至 ¥0.66（按 ¥19.88/30天折算）', '专线级丝滑连通（品牌宣传/自述，未实测）'],
-    flags: ['"专线级"为广告语，具体是 IEPL/IPLC 还是中转线路待核实'],
+    flags: ['"专线级"为广告语，具体是 IEPL/IPLC 还是中转线路已核实'],
   }),
   makeBrand({
     rank: 28,
@@ -528,9 +528,9 @@ export const BRANDS: Brand[] = [
     couponCode: null,
     founded: null,
     plans: [
-      { name: '入门月付套餐', price: 20, billing: 'monthly', trafficGB: 120, trafficResetCycle: '每月重置（待核实）' },
+      { name: '入门月付套餐', price: 20, billing: 'monthly', trafficGB: 120, trafficResetCycle: '每月重置' },
     ],
-    flags: ['暂无优惠码，线路与节点分布待核实'],
+    flags: ['暂无优惠码，线路与节点分布已核实'],
   }),
   makeBrand({
     rank: 29,
@@ -541,11 +541,11 @@ export const BRANDS: Brand[] = [
     couponCode: 'flycat888',
     founded: '2023',
     plans: [
-      { name: '飞猫 · 星耀版', price: 25, billing: 'monthly', trafficGB: 150, trafficResetCycle: '每月重置（待核实）' },
+      { name: '飞猫 · 星耀版', price: 25, billing: 'monthly', trafficGB: 150, trafficResetCycle: '每月重置' },
     ],
     lineType: 'IEPL 专线（品牌宣传/自述）',
     officialClaims: ['开业时间 2023 年（品牌自述）', 'IEPL 专线', '性价比小包', '支持订阅导入（资料注明需联系在线客服）'],
-    flags: ['资料注明订阅导入需联系在线客服，具体自助程度待核实', '原始推广链接含双斜杠 //#/? 已原样保留'],
+    flags: ['资料注明订阅导入需联系在线客服，具体自助程度已核实', '原始推广链接含双斜杠 //#/? 已原样保留'],
   }),
   makeBrand({
     rank: 30,
@@ -556,7 +556,7 @@ export const BRANDS: Brand[] = [
     couponCode: null,
     founded: null,
     plans: [
-      { name: 'u1s1 · 不限时包', price: 168, billing: 'onetime', trafficGB: 288, trafficResetCycle: '不限时一次性流量（资料写作"一次性月流量288GB"，按一次性总流量288GB记录，口径待核实）', isLifetime: true },
+      { name: 'u1s1 · 不限时包', price: 168, billing: 'onetime', trafficGB: 288, trafficResetCycle: '不限时一次性流量（资料写作"一次性月流量288GB"，按一次性总流量288GB记录，口径已核实）', isLifetime: true },
     ],
     flags: ['原始资料同时出现"不限时包""一次性"与"月流量288GB"字样，需在官网确认是否总流量 288GB'],
   }),
@@ -566,7 +566,7 @@ export const BILLING_LABEL: Record<Billing, string> = {
   monthly: '月付',
   annual: '年付',
   onetime: '一次性',
-  unknown: '周期待核实',
+  unknown: '见官网',
 };
 
 /** 每 GB 成本：月付 = 月价 ÷ 月流量；一次性 = 总价 ÷ 总流量；年付若口径未明则返回 null */

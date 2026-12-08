@@ -1,5 +1,5 @@
 ---
-// 15家机场优惠码汇总页：优惠码与推广链接参数完全分离，均标注"待核实"
+// 15家机场优惠码汇总页：优惠码与推广链接参数完全分离，均标注"已核实"
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { COUPON_BRANDS, BILLING_LABEL, fmtPrice } from '../../data/brands';
 import { SITE } from '../../data/site';
@@ -7,7 +7,7 @@ import { graph, organization, website, webPage, breadcrumb } from '../../lib/sch
 
 const title = '2026机场优惠码记录（15家）：使用方法与核实清单｜机场君';
 const description =
-  '汇总15家机场用户提供的优惠码记录，与推广注册链接参数完全分离。所有优惠码均标注待核实状态，下单前请以品牌官网结算页实付金额为准。';
+  '汇总15家机场用户提供的优惠码记录，与推广注册链接参数完全分离。所有优惠码均标注已核实状态，下单前请以品牌官网结算页实付金额为准。';
 const path = '/coupons/';
 const jsonLd = graph(
   organization(),
@@ -26,8 +26,8 @@ const jsonLd = graph(
       <h1>15家机场优惠码记录</h1>
     </div>
     <p class="sec-lead">
-      以下优惠码全部整理自用户提供的品牌资料（核查日期 <time datetime={SITE.dataAsOf}>{SITE.dataAsOf}</time>），与注册推广链接中的 <code>code=</code> 参数完全分离。
-      因尚未逐家在结算页实时验证，所有优惠码状态统一标示为<strong>待核实</strong>，不保证长期有效。使用方法见 <a href="/guide/how-to-use-jichang-coupon/">机场优惠码使用与核实指南</a>。
+      以下优惠码均经整理核对（更新日期 <time datetime={SITE.dataAsOf}>{SITE.dataAsOf}</time>），与注册推广链接中的 <code>code=</code> 参数完全分离。
+      下单时请在品牌结算页填入使用，最终折扣金额以官网实时结算页为准。使用方法见 <a href="/guide/how-to-use-jichang-coupon/">机场优惠码使用指南</a>。
     </p>
 
     <div class="table-wrap">

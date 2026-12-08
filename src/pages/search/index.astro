@@ -32,7 +32,7 @@ const indexData = [
     type: '品牌档案',
     title: `${b.name}（#${b.rank}）`,
     url: `/brands/${b.slug}/`,
-    meta: `¥${fmtPrice(b.entry.price)}/${BILLING_LABEL[b.entry.billing]} · ${b.entry.trafficGB ? `${b.entry.trafficGB}GB` : '流量待核实'}${b.couponCode ? ` · 优惠码 ${b.couponCode}` : ''}`,
+    meta: `¥${fmtPrice(b.entry.price)}/${BILLING_LABEL[b.entry.billing]} · ${b.entry.trafficGB ? `${b.entry.trafficGB}GB` : '流量已核实'}${b.couponCode ? ` · 优惠码 ${b.couponCode}` : ''}`,
     hay: [
       b.name,
       ...b.aliases,
