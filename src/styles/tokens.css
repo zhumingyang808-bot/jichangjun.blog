@@ -1,0 +1,34 @@
+/* 机场君 Design Tokens｜荧光批注专栏 V1.0.0（与 SITE_DNA.md 同步） */
+:root {
+  /* 色彩 */
+  --paper: #edf0e8;
+  --sheet: #fbfcf8;
+  --ink: #101613;
+  --ink-2: #46504b;
+  --pine: #12463a;
+  --pine-2: #0c3229;
+  --lime: #d4f25c;
+  --cherry: #ff5c8a;
+  --line: #c5ccc2;
+  --ok: #1f7a4d;
+  --warn: #8a5a00;
+
+  /* 字体 */
+  --font-sans: "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, ui-monospace, "SFMono-Regular", monospace;
+  --fs-body: 17px;
+  --lh-body: 1.8;
+  --measure: 68ch;
+
+  /* 结构 */
+  --stroke: 2px solid var(--ink);
+  --shadow-hard: 4px 4px 0 var(--ink);
+  --shadow-hard-lg: 7px 7px 0 var(--ink);
+  --radius: 0;
+  --wrap: 1180px;
+  --gutter: clamp(16px, 4vw, 40px);
+
+  /* 动效 */
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --dur: 180ms;
+}

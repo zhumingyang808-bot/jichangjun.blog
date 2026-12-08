@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <rect width="1200" height="630" fill="#EDF0E8"/>
+  <rect x="40" y="40" width="1120" height="550" fill="#FBFCF8" stroke="#101613" stroke-width="6"/>
+  <rect x="52" y="52" width="1120" height="550" fill="none" stroke="#101613" stroke-width="6" opacity="0"/>
+  <rect x="96" y="232" width="520" height="70" fill="#D4F25C"/>
+  <text x="96" y="210" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="44" font-weight="700" fill="#46504B">机场君 · jichangjun.blog</text>
+  <text x="96" y="296" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="112" font-weight="900" fill="#101613">机场推荐，</text>
+  <text x="96" y="420" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="88" font-weight="900" fill="#12463A">先看清，再下单。</text>
+  <text x="96" y="510" font-family="Consolas, monospace" font-size="34" fill="#46504B">30 家机场入门价 · 流量 · 每GB成本 · 优惠码</text>
+  <g transform="translate(980 170)">
+    <circle r="110" fill="#12463A" stroke="#101613" stroke-width="8"/>
+    <circle r="86" fill="none" stroke="#D4F25C" stroke-width="4" stroke-dasharray="10 10"/>
+    <text y="40" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="118" font-weight="900" fill="#FBFCF8">君</text>
+  </g>
+</svg>

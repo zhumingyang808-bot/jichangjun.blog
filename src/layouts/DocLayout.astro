@@ -1,0 +1,44 @@
+---
+// 说明类页面（关于 / 披露）：窄栏阅读 + 页眉面包屑，和首页海报式构图区分
+import BaseLayout from './BaseLayout.astro';
+import { SITE } from '../data/site';
+import { graph, organization, website, webPage, breadcrumb } from '../lib/schema';
+
+interface Props {
+  title: string; // 完整 <title>
+  h1: string;
+  description: string;
+  path: string;
+  crumb: string;
+  type?: 'WebPage' | 'AboutPage';
+}
+const { title, h1, description, path, crumb, type = 'WebPage' } = Astro.props;
+const jsonLd = graph(
+  organization(),
+  website(),
+  webPage({ path, title, description, type }),
+  breadcrumb([{ name: SITE.name, path: '/' }, { name: crumb, path }]),
+);
+---
+<BaseLayout title={title} description={description} path={path} jsonLd={jsonLd}>
+  <article class="doc wrap">
+    <nav class="crumbs" aria-label="面包屑">
+      <ol><li><a href="/">{SITE.name}</a></li><li aria-current="page">{crumb}</li></ol>
+    </nav>
+    <h1>{h1}</h1>
+    <p class="upd">最后更新：<time datetime={SITE.dataAsOf}>{SITE.dataAsOf}</time></p>
+    <div class="prose"><slot /></div>
+  </article>
+</BaseLayout>
+
+<style>
+  .doc { padding-top: 40px; padding-bottom: 60px; }
+  .crumbs ol { list-style: none; display: flex; gap: 8px; margin: 0 0 18px; padding: 0; font-size: 14px; color: var(--ink-2); }
+  .crumbs li + li::before { content: '/'; margin-right: 8px; }
+  .doc h1 { font-size: clamp(34px, 6vw, 60px); max-width: 16em; }
+  .upd { font-size: 14px; color: var(--ink-2); border-bottom: var(--stroke); padding-bottom: 18px; margin-bottom: 30px; }
+  .prose { max-width: var(--measure); }
+  .prose :global(h2) { font-size: 26px; margin-top: 1.8em; }
+  .prose :global(h2)::before { content: ''; display: inline-block; width: 14px; height: 14px; background: var(--lime); border: 2px solid var(--ink); margin-right: 10px; vertical-align: 2px; }
+  .prose :global(li) { margin-bottom: .4em; }
+</style>

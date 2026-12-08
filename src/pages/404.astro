@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout title="页面没找到｜机场君" description="你访问的页面不存在或已移动。" path="/404/" noindex>
+  <section class="nf wrap">
+    <p class="nf-code mono">404</p>
+    <h1>这页还没写，<span class="hl">或者已经搬家了</span>。</h1>
+    <p>机场君的笔记本里暂时没有这一页。可以先回首页看看价格速查表。</p>
+    <a class="btn btn--lime" href="/">回到首页</a>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf { padding: 80px var(--gutter) 100px; }
+  .nf-code { font-size: clamp(90px, 18vw, 200px); font-weight: 800; line-height: 1; margin: 0; color: var(--pine); }
+  .nf h1 { font-size: clamp(28px, 4vw, 44px); }
+</style>

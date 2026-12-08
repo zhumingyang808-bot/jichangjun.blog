@@ -1,0 +1,186 @@
+---
+// 单个机场品牌深度档案与评测页：统一从 src/data/brands.ts 与 src/content/brands/*.md 读取
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { BRANDS, BILLING_LABEL, perGB, fmtPrice, getBrandBySlug } from '../../data/brands';
+import { SITE } from '../../data/site';
+import { graph, organization, website, webPage, article, breadcrumb, faqPage } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const modules = import.meta.glob('../../content/brands/*.md', { eager: true }) as Record<string, any>;
+  return BRANDS.map((brand) => {
+    const key = `../../content/brands/${brand.slug}.md`;
+    const mod = modules[key];
+    return {
+      params: { slug: brand.slug },
+      props: { brand, mod },
+    };
+  });
+}
+
+const { brand, mod } = Astro.props;
+const Content = mod?.Content;
+const fm = mod?.frontmatter ?? {};
+const faqs: { q: string; a: string }[] = Array.isArray(fm.faqs) ? fm.faqs : [];
+
+const entryPerGb = perGB(brand.entry);
+const title = fm.seoTitle ?? `${brand.name}怎么样？2026套餐价格、优惠码与资料核查｜机场君`;
+const description =
+  fm.description ??
+  `${brand.name}机场独立档案：入门价¥${fmtPrice(brand.entry.price)}/${BILLING_LABEL[brand.entry.billing]}，流量${brand.entry.trafficGB ? `${brand.entry.trafficGB}GB` : '待核实'}，优惠码${brand.couponCode ?? '暂无'}。区分品牌自述与未核实项，本站尚未独立实测。`;
+const path = `/brands/${brand.slug}/`;
+
+const prevBrand = BRANDS.find((b) => b.rank === brand.rank - 1);
+const nextBrand = BRANDS.find((b) => b.rank === brand.rank + 1);
+
+const nodes: object[] = [
+  organization(),
+  website(),
+  webPage({ path, title, description }),
+  article({ path, headline: fm.title ?? `${brand.name}机场档案与深度评测`, description, articleSection: '品牌档案' }),
+  breadcrumb([
+    { name: SITE.name, path: '/' },
+    { name: '30家品牌档案', path: '/brands/' },
+    { name: brand.name, path },
+  ]),
+];
+if (faqs.length > 0) nodes.push(faqPage(faqs));
+const jsonLd = graph(...nodes);
+---
+<BaseLayout title={title} description={description} path={path} jsonLd={jsonLd}>
+  <article class="doc wrap">
+    <nav class="crumbs" aria-label="面包屑">
+      <ol>
+        <li><a href="/">{SITE.name}</a></li>
+        <li><a href="/brands/">30家品牌档案</a></li>
+        <li aria-current="page">{brand.name}</li>
+      </ol>
+    </nav>
+
+    <header class="bhead">
+      <p class="bkicker">
+        <span class="sec-no">#{String(brand.rank).padStart(2, '0')}</span>
+        <span class="tag-ad">{brand.testStatus}</span>
+        <span class="tag-ad">{brand.evidenceStatus}</span>
+        <span>核查日期：<time datetime={brand.lastVerified}>{brand.lastVerified}</time></span>
+      </p>
+      <h1>{fm.title ?? `${brand.name}机场档案：套餐价格、优惠码与购买前核查`}</h1>
+      <p class="bsub">{brand.disclosure}</p>
+    </header>
+
+    <section class="fact-box" aria-label="品牌核心事实卡">
+      <div class="fact-grid">
+        <div><span class="fl">展示顺位</span><strong class="mono">第 {brand.rank} 位（{brand.rank <= 6 ? '指定顺位' : '固定随机顺位'}）</strong></div>
+        <div><span class="fl">入门报价</span><strong class="mono">¥{fmtPrice(brand.entry.price)} / {BILLING_LABEL[brand.entry.billing]}</strong></div>
+        <div><span class="fl">入门流量</span><strong class="mono">{brand.entry.trafficGB ? `${brand.entry.trafficGB} GB` : '待核实'}</strong></div>
+        <div><span class="fl">每 GB 成本</span><strong class="mono">{entryPerGb !== null ? `¥${entryPerGb.toFixed(2)}/GB` : '待核实'}</strong></div>
+        <div>
+          <span class="fl">优惠码（{brand.couponStatus}）</span>
+          <strong>{brand.couponCode ? <span class="sticker">{brand.couponCode}</span> : '暂无提供'}</strong>
+        </div>
+        <div><span class="fl">开业时间</span><strong class="mono">{brand.founded ? `${brand.founded}（品牌自述）` : '待核实'}</strong></div>
+      </div>
+
+      {brand.plans.length > 0 && (
+        <div class="plan-table-wrap">
+          <table class="ptable">
+            <thead>
+              <tr>
+                <th>套餐名称</th>
+                <th>计费周期</th>
+                <th>价格</th>
+                <th>流量</th>
+                <th>每GB成本</th>
+                <th>重置与说明</th>
+              </tr>
+            </thead>
+            <tbody>
+              {brand.plans.map((p) => {
+                const g = perGB(p);
+                return (
+                  <tr>
+                    <td>{p.name ?? '入门套餐'}</td>
+                    <td>{BILLING_LABEL[p.billing]}</td>
+                    <td class="mono">¥{fmtPrice(p.price)}</td>
+                    <td class="mono">{p.trafficGB ? `${p.trafficGB}GB` : '待核实'}</td>
+                    <td class="mono">{g !== null ? `¥${g.toFixed(2)}` : '待核实'}</td>
+                    <td>{p.trafficResetCycle}{p.note ? `（${p.note}）` : ''}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <div class="fact-cta">
+        <a class="btn btn--pine" href={brand.affiliateUrl} target="_blank" rel="nofollow sponsored noopener">
+          前往 {brand.name} 官网查看最新套餐（推广链接） ↗
+        </a>
+        <a class="btn" href="/prices/">对比全部 30 家套餐价格</a>
+      </div>
+    </section>
+
+    <div class="prose article-body">
+      {Content ? <Content /> : <p>该品牌深度评测正文正在整理中。</p>}
+    </div>
+
+    {faqs.length > 0 && (
+      <section class="bfaq" aria-labelledby="bfaq-h">
+        <h2 id="bfaq-h">{brand.name} 常见问题（FAQ）</h2>
+        <div class="bfaq-list">
+          {faqs.map((f, i) => (
+            <details open={i === 0}>
+              <summary><h3>{f.q}</h3></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <nav class="pager" aria-label="相邻品牌档案">
+      {prevBrand ? <a class="btn btn--sm" href={`/brands/${prevBrand.slug}/`}>← #{prevBrand.rank} {prevBrand.name}</a> : <span />}
+      <a class="btn btn--sm btn--lime" href="/brands/">返回 30 家档案</a>
+      {nextBrand ? <a class="btn btn--sm" href={`/brands/${nextBrand.slug}/`}>#{nextBrand.rank} {nextBrand.name} →</a> : <span />}
+    </nav>
+  </article>
+</BaseLayout>
+
+<style>
+  .doc { padding-top: 36px; padding-bottom: 64px; }
+  .crumbs ol { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; padding: 0; font-size: 14px; color: var(--ink-2); }
+  .crumbs li + li::before { content: '/'; margin-right: 8px; }
+  .bkicker { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 13px; color: var(--ink-2); margin-bottom: 12px; }
+  .bhead h1 { font-size: clamp(30px, 5vw, 50px); max-width: 24em; }
+  .bsub { font-size: 14px; color: var(--ink-2); border-bottom: var(--stroke); padding-bottom: 16px; margin-bottom: 24px; }
+  .fact-box { background: var(--sheet); border: var(--stroke); box-shadow: var(--shadow-hard); padding: 20px; margin-bottom: 34px; }
+  .fact-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 20px; margin-bottom: 18px; }
+  .fl { display: block; font-size: 12px; color: var(--ink-2); font-weight: 800; }
+  .plan-table-wrap { overflow-x: auto; border: var(--stroke); margin: 16px 0; }
+  .ptable { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .ptable th { background: var(--ink); color: var(--paper); text-align: left; padding: 8px 10px; white-space: nowrap; }
+  .ptable td { padding: 8px 10px; border-top: 1.5px solid var(--line); }
+  .fact-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+  .prose { max-width: var(--measure); }
+  .prose :global(h2) { font-size: 25px; margin-top: 1.9em; }
+  .prose :global(h2)::before { content: ''; display: inline-block; width: 13px; height: 13px; background: var(--lime); border: 2px solid var(--ink); margin-right: 10px; vertical-align: 2px; }
+  .prose :global(h3) { font-size: 19px; margin-top: 1.4em; color: var(--pine); }
+  .prose :global(ul), .prose :global(ol) { padding-left: 1.3em; }
+  .prose :global(li) { margin-bottom: .45em; }
+  .prose :global(table) { width: 100%; border-collapse: collapse; margin: 18px 0; border: var(--stroke); background: var(--sheet); font-size: 15px; }
+  .prose :global(th) { background: var(--ink); color: var(--paper); padding: 8px 10px; text-align: left; }
+  .prose :global(td) { padding: 8px 10px; border-top: 1.5px solid var(--line); }
+  .prose :global(blockquote) { margin: 18px 0; padding: 12px 16px; background: var(--sheet); border-left: 5px solid var(--pine); border-top: 1.5px solid var(--line); border-right: 1.5px solid var(--line); border-bottom: 1.5px solid var(--line); }
+  .bfaq { max-width: var(--measure); margin-top: 44px; padding-top: 24px; border-top: var(--stroke); }
+  .bfaq-list { border-top: var(--stroke); }
+  .bfaq details { border-bottom: var(--stroke); }
+  .bfaq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 14px 0; }
+  .bfaq summary::-webkit-details-marker { display: none; }
+  .bfaq summary h3 { font-size: 18px; margin: 0; }
+  .bfaq summary::after { content: '+'; flex: none; width: 28px; height: 28px; display: grid; place-items: center; border: var(--stroke); font-weight: 900; background: var(--sheet); }
+  .bfaq details[open] summary::after { content: '–'; background: var(--lime); }
+  .bfaq details p { color: var(--ink-2); padding-bottom: 16px; margin: 0; }
+  .pager { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 44px; padding-top: 24px; border-top: var(--stroke); }
+  @media (max-width: 720px) { .fact-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 480px) { .fact-grid { grid-template-columns: 1fr; } }
+</style>

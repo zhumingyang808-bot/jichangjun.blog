@@ -1,0 +1,27 @@
+---
+import { BRANDS } from '../../data/brands';
+const items = BRANDS.filter((b) => b.promoCode).map((b) => ({ name: b.name, code: b.promoCode! }));
+---
+<div class="ticker" role="region" aria-label="优惠码速览">
+  <div class="ticker-label">优惠码</div>
+  <div class="ticker-view" tabindex="0">
+    <ul class="ticker-track">
+      {items.map((i) => <li><b>{i.name}</b> <code>{i.code}</code></li>)}
+      {items.map((i) => <li aria-hidden="true"><b>{i.name}</b> <code>{i.code}</code></li>)}
+    </ul>
+  </div>
+</div>
+
+<style>
+  .ticker { display: flex; border-bottom: var(--stroke); background: var(--ink); color: var(--paper); font-size: 14px; }
+  .ticker-label { flex: none; background: var(--cherry); color: var(--ink); font-weight: 900; padding: 6px 14px; border-right: var(--stroke); }
+  .ticker-view { overflow: hidden; flex: 1; display: flex; align-items: center; }
+  .ticker-track { display: flex; gap: 34px; list-style: none; margin: 0; padding: 0 0 0 20px; white-space: nowrap; animation: tick 48s linear infinite; }
+  .ticker-view:hover .ticker-track, .ticker-view:focus .ticker-track { animation-play-state: paused; }
+  .ticker code { color: var(--lime); font-weight: 700; }
+  @keyframes tick { to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) {
+    .ticker-view { overflow-x: auto; }
+    .ticker-track li[aria-hidden] { display: none; }
+  }
+</style>

@@ -1,0 +1,49 @@
+---
+// 每页独立的 Title / Description / Canonical / Robots / OG / Twitter / JSON-LD
+import { SITE } from '../data/site';
+
+interface Props {
+  title: string;
+  description: string;
+  path: string; // 以 / 开头并以 / 结尾的站内路径
+  noindex?: boolean;
+  ogType?: 'website' | 'article';
+  ogImage?: string;
+  jsonLd?: object;
+}
+
+const {
+  title,
+  description,
+  path,
+  noindex = SITE.devNoindex,
+  ogType = 'website',
+  ogImage = SITE.ogImage,
+  jsonLd,
+} = Astro.props;
+const canonical = new URL(path, SITE.url).href;
+const image = new URL(ogImage, SITE.url).href;
+const robots = noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1';
+---
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+<meta name="robots" content={robots} />
+
+<meta property="og:type" content={ogType} />
+<meta property="og:site_name" content={SITE.name} />
+<meta property="og:locale" content={SITE.locale} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={image} />
+<meta property="og:image:alt" content={`${SITE.name}｜${SITE.slogan}`} />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={image} />
+
+<link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
+<link rel="alternate" type="application/rss+xml" title={`${SITE.name} RSS`} href="/rss.xml" />
+{jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}

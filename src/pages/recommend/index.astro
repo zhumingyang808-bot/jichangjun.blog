@@ -1,0 +1,183 @@
+---
+// 机场推荐专题页：承接“机场推荐 / 机场排行榜 / 机场选择依据”，复用现有视觉体系，数据统一来自 src/data/brands.ts
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { BRANDS, TOP6, ONETIME_BRANDS, BILLING_LABEL, perGB, fmtPrice } from '../../data/brands';
+import { SITE } from '../../data/site';
+import { graph, organization, website, webPage, breadcrumb, brandItemList, faqPage } from '../../lib/schema';
+
+const under20 = BRANDS.filter((b) => b.entry.billing === 'monthly' && b.entry.price <= 20);
+const tier100 = BRANDS.filter((b) => b.entry.billing === 'monthly' && b.entry.trafficGB === 100);
+const tierLarge = BRANDS.filter((b) => b.entry.billing === 'monthly' && (b.entry.trafficGB ?? 0) >= 150);
+
+const recFaqs = [
+  {
+    q: '机场推荐榜单前六名是按测速成绩排的吗？',
+    a: '不是。前六名（快狸、极连云、光年梯、大佬云、光速云、暮光加速）为用户指定的商业展示顺序，第 7 至 30 名为固定随机顺序。本站目前尚未对 30 家品牌进行独立测速或解锁实测，所有宣传卖点均标注「品牌宣传/自述」。',
+  },
+  {
+    q: '预算在 20 元以内，怎么从这份推荐列表里挑？',
+    a: '先看是否提供明确的月付价格与流量额度，再结合每 GB 成本、优惠码核实状态与客户端兼容性筛选。建议第一次购买优先月付小额试错，不要因为低价直接买长期年付。可参考 20 元以下低价机场对比文章。',
+  },
+  {
+    q: '为什么同一页里既展示推广链接，又把信息缺失标成「待核实」？',
+    a: '机场君的核心原则是“先看清，再下单”。推广合作只决定商业展示位置，不改变资料核查标准；原始资料没给流量、线路或有效期的字段一律标「待核实」，方便你在官网下单前逐项确认。',
+  },
+  {
+    q: '需要长期防失联备用，应该选月付还是一次性套餐？',
+    a: '低频或备用场景更适合一次性不限时流量包（当前资料收录快狸、光速云、灵猫、U1S1 四家），但下单前务必核实总流量口径、长期未登录是否清理以及流量倍率规则。',
+  },
+];
+
+const title = '机场推荐 2026：机场排行榜说明、选购依据与30家品牌价格入口｜机场君';
+const description =
+  '机场君机场推荐专题：公开前6名商业展示顺位与第7-30名固定随机规则，提供按预算与流量的客观分档入口、选购核查依据与完整推广披露。';
+const path = '/recommend/';
+
+const jsonLd = graph(
+  organization(),
+  website(),
+  webPage({ path, title, description, type: 'CollectionPage' }),
+  breadcrumb([{ name: SITE.name, path: '/' }, { name: '机场推荐专题', path }]),
+  brandItemList(TOP6, '机场君前六名推荐顺位（商业展示顺序）'),
+  faqPage(recFaqs),
+);
+---
+<BaseLayout title={title} description={description} path={path} jsonLd={jsonLd}>
+  <section class="sec wrap">
+    <nav class="crumbs" aria-label="面包屑">
+      <ol><li><a href="/">{SITE.name}</a></li><li aria-current="page">机场推荐专题</li></ol>
+    </nav>
+    <div class="sec-head">
+      <span class="sec-no">TOP</span>
+      <h1>2026 机场推荐与选购专题</h1>
+    </div>
+    <p class="sec-lead">
+      <strong>先给结论：</strong>挑选机场不能只看“榜单第几名”或单次测速截图，应先确定计费周期（新手优先月付），再横向核对标价、月流量、每 GB 成本、客户端兼容与待核实项。
+      本站共收录 <strong>{BRANDS.length} 家</strong>品牌资料（核查日期 <time datetime={SITE.dataAsOf}>{SITE.dataAsOf}</time>），前 6 名为商业指定展示顺位，第 7–30 名为固定随机顺位，<strong>均非本站实测排名</strong>。
+    </p>
+
+    <div class="quick-links" role="navigation" aria-label="转化与比价快捷入口">
+      <a class="btn btn--lime" href="/prices/">30家套餐价格分表对比 →</a>
+      <a class="btn" href="/brands/">查看全部 30 家独立评测</a>
+      <a class="btn" href="/coupons/">15家优惠码核实清单</a>
+      <a class="btn" href="/guide/how-to-choose-jichang/">新手购买前8项核查清单</a>
+    </div>
+
+    <h2 class="subh">一、前六名展示顺位（商业指定顺序 · 非实测排名）</h2>
+    <p class="sec-lead">以下数据统一读取自全站品牌数据库，每家均链接至独立品牌档案页查看缺失项、客户端兼容与购买前核查清单。</p>
+
+    <div class="table-wrap">
+      <table class="ptable">
+        <thead>
+          <tr><th>顺位</th><th>品牌</th><th>入门套餐</th><th>价格/周期</th><th>流量</th><th>每GB成本</th><th>优惠码（状态）</th><th>独立评测与官网</th></tr>
+        </thead>
+        <tbody>
+          {TOP6.map((b) => {
+            const g = perGB(b.entry);
+            return (
+              <tr>
+                <td class="mono">#{String(b.rank).padStart(2, '0')}</td>
+                <td><a href={`/brands/${b.slug}/`}><strong>{b.name}</strong></a></td>
+                <td>{b.entry.name ?? '入门套餐'}</td>
+                <td class="mono">¥{fmtPrice(b.entry.price)}/{BILLING_LABEL[b.entry.billing]}</td>
+                <td class="mono">{b.entry.trafficGB ? `${b.entry.trafficGB}GB` : '待核实'}</td>
+                <td class="mono">{g !== null ? `¥${g.toFixed(2)}` : '待核实'}</td>
+                <td>{b.couponCode ? <><code class="mono">{b.couponCode}</code>（{b.couponStatus}）</> : '无'}</td>
+                <td class="ops">
+                  <a href={`/brands/${b.slug}/`}>档案</a> · <a href={b.affiliateUrl} target="_blank" rel="nofollow sponsored noopener">官网 ↗</a>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="subh">二、按预算与流量分档对比（客观数据切分）</h2>
+    <div class="tier-grid">
+      <article class="tcard">
+        <span class="tag-ad">{under20.length} 家月付</span>
+        <h3>20 元以下低价月付档</h3>
+        <p>覆盖快狸（¥12）、逐光云（¥15）、光速云（¥17）、极连云/光年梯（¥18）等 {under20.length} 家低门槛月付报价，重点拆解低价背后的限速与线路核查要点。</p>
+        <a class="btn btn--sm btn--lime" href="/guide/budget-20-cny-jichang-comparison/">看 20 元以下对比 →</a>
+      </article>
+      <article class="tcard">
+        <span class="tag-ad">{tier100.length} 家同流量</span>
+        <h3>100GB 月付套餐档</h3>
+        <p>统一 100GB 月流量口径，横向比较 ¥12 至 ¥20 区间的 {tier100.length} 家品牌报价、优惠码状态与信息披露完整度。</p>
+        <a class="btn btn--sm btn--lime" href="/guide/100gb-jichang-plan-comparison/">看 100GB 对比 →</a>
+      </article>
+      <article class="tcard">
+        <span class="tag-ad">{tierLarge.length} 家大流量</span>
+        <h3>150GB – 200GB 大流量档</h3>
+        <p>对比微风（200GB）、跨界（160GB）、逐光云/飞猫/星岛梦等 {tierLarge.length} 家大流量入门方案，核算真实用量避免闲置浪费。</p>
+        <a class="btn btn--sm btn--lime" href="/guide/150gb-200gb-jichang-plan-comparison/">看大流量对比 →</a>
+      </article>
+      <article class="tcard">
+        <span class="tag-ad">{ONETIME_BRANDS.length} 家一次性</span>
+        <h3>一次性 / 不限时流量包</h3>
+        <p>拆解快狸（¥99/100GB）、灵猫（¥100/100GB）、光速云（¥147/247GB）、U1S1（¥168/288GB）四家口径冲突与备用盈亏平衡点。</p>
+        <a class="btn btn--sm btn--lime" href="/guide/onetime-jichang-4-brands-comparison/">看 4 家一次性对比 →</a>
+      </article>
+    </div>
+
+    <h2 class="subh">三、同档品牌直接对比</h2>
+    <ul class="cmp-list">
+      <li><a href="/guide/kuaili-vs-guangsuyun-comparison/"><strong>快狸 vs 光速云套餐对比</strong></a>：Top 6 中两家同时提供月付与一次性不限时套餐的品牌横向拆解。</li>
+      <li><a href="/guide/jilianyun-vs-guangnianti-comparison/"><strong>极连云 vs 光年梯对比</strong></a>：同为 ¥18/月档位，100GB 与 110GB 及优惠码大小写核实清单。</li>
+    </ul>
+
+    <h2 class="subh">四、品牌资料说明与商业推广披露</h2>
+    <div class="prose">
+      <ul>
+        <li><strong>资料来源与分级</strong>：本页所有价格、流量、优惠码及卖点均源自用户提供的品牌资料（核查日期 {SITE.dataAsOf}），并严格区分「品牌宣传/自述」「待核实」与「本站尚未独立实测」。</li>
+        <li><strong>顺位说明</strong>：第 1–6 名为指定展示顺序，第 7–30 名为固定随机顺序（完整列表见 <a href="/brands/">30 家品牌档案</a>），均不构成测速排名或性能背书。</li>
+        <li><strong>推广披露</strong>：所有「官网 ↗」按钮均为带有 <code>rel="nofollow sponsored noopener"</code> 的推广链接，通过链接注册或付费时机场君可能获得佣金。详见 <a href="/disclosure/">推广披露</a> 与 <a href="/about/">关于机场君</a>。</li>
+      </ul>
+    </div>
+
+    <section class="rfaq" aria-labelledby="rfaq-h">
+      <h2 id="rfaq-h" class="subh">机场推荐常见问题</h2>
+      <div class="rfaq-list">
+        {recFaqs.map((f, i) => (
+          <details open={i === 0}>
+            <summary><h3>{f.q}</h3></summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  </section>
+</BaseLayout>
+
+<style>
+  .crumbs ol { list-style: none; display: flex; gap: 8px; margin: 0 0 18px; padding: 0; font-size: 14px; color: var(--ink-2); }
+  .crumbs li + li::before { content: '/'; margin-right: 8px; }
+  h1 { font-size: clamp(32px, 5vw, 52px); margin: 0; }
+  .subh { font-size: 24px; margin: 40px 0 14px; }
+  .quick-links { display: flex; flex-wrap: wrap; gap: 12px; margin: 22px 0 10px; }
+  .table-wrap { border: var(--stroke); background: var(--sheet); box-shadow: var(--shadow-hard); overflow-x: auto; }
+  .ptable { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .ptable th { background: var(--ink); color: var(--paper); text-align: left; padding: 9px 11px; white-space: nowrap; }
+  .ptable td { padding: 9px 11px; border-top: 1.5px solid var(--line); }
+  .ptable tbody tr:nth-child(even) { background: #f3f5ee; }
+  .ops { white-space: nowrap; }
+  .tier-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .tcard { background: var(--sheet); border: var(--stroke); box-shadow: var(--shadow-hard); padding: 18px; display: flex; flex-direction: column; gap: 8px; }
+  .tcard h3 { font-size: 20px; margin: 4px 0 0; }
+  .tcard p { margin: 0 0 8px; font-size: 15px; color: var(--ink-2); }
+  .tcard .btn { margin-top: auto; align-self: flex-start; }
+  .cmp-list { list-style: none; margin: 0; padding: 0; border-top: var(--stroke); max-width: var(--measure); }
+  .cmp-list li { padding: 14px 0; border-bottom: var(--stroke); }
+  .prose { max-width: var(--measure); }
+  .prose li { margin-bottom: .5em; }
+  .rfaq-list { border-top: var(--stroke); max-width: var(--measure); }
+  .rfaq details { border-bottom: var(--stroke); }
+  .rfaq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; padding: 14px 0; }
+  .rfaq summary::-webkit-details-marker { display: none; }
+  .rfaq summary h3 { font-size: 18px; margin: 0; }
+  .rfaq summary::after { content: '+'; width: 28px; height: 28px; display: grid; place-items: center; border: var(--stroke); background: var(--sheet); font-weight: 900; }
+  .rfaq details[open] summary::after { content: '–'; background: var(--lime); }
+  .rfaq details p { color: var(--ink-2); padding-bottom: 14px; margin: 0; }
+  @media (max-width: 720px) { .tier-grid { grid-template-columns: 1fr; } }
+</style>

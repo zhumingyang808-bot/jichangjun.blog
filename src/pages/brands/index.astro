@@ -1,0 +1,79 @@
+---
+// 30家品牌档案总览页（复用现有设计与价格表样式）
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { BRANDS, BILLING_LABEL, perGB, fmtPrice } from '../../data/brands';
+import { SITE } from '../../data/site';
+import { graph, organization, website, webPage, breadcrumb, brandItemList } from '../../lib/schema';
+
+const title = '机场评测与对比 2026：30家机场品牌档案与套餐资料汇总｜机场君';
+const description =
+  '机场君整理的机场评测与品牌对比总览：收录30家机场独立档案，按固定展示顺序（1-6名指定，7-30名固定随机）呈现入门套餐、每GB成本、优惠码记录与待核实项。';
+const path = '/brands/';
+const jsonLd = graph(
+  organization(),
+  website(),
+  webPage({ path, title, description, type: 'CollectionPage' }),
+  breadcrumb([{ name: SITE.name, path: '/' }, { name: '30家品牌档案', path }]),
+  brandItemList(BRANDS, '机场君30家品牌档案列表'),
+);
+---
+<BaseLayout title={title} description={description} path={path} jsonLd={jsonLd}>
+  <section class="sec wrap">
+    <nav class="crumbs" aria-label="面包屑">
+      <ol><li><a href="/">{SITE.name}</a></li><li aria-current="page">30家品牌档案</li></ol>
+    </nav>
+    <div class="sec-head">
+      <span class="sec-no">30</span>
+      <h1>30家机场品牌档案</h1>
+    </div>
+    <p class="sec-lead">
+      本页为机场君全站<strong>机场评测与机场对比</strong>总入口，30 家品牌逐家建档，汇总原始资料中的入门价格、计费周期、优惠码、宣传卖点与缺失字段。
+      前6名为用户指定展示顺序，第7–30名为固定随机顺序，均<strong>不是</strong>实测排名。资料核查日期：<time datetime={SITE.dataAsOf}>{SITE.dataAsOf}</time>。
+      相关入口：<a href="/recommend/">机场推荐专题</a> · <a href="/prices/">套餐价格分表对比</a> · <a href="/coupons/">15家优惠码记录</a> · <a href="/guide/how-to-choose-jichang/">选购8项指标</a> · <a href="/guide/kuaili-vs-guangsuyun-comparison/">快狸 vs 光速云对比</a>。
+    </p>
+
+    <ol class="brand-grid">
+      {BRANDS.map((b) => {
+        const g = perGB(b.entry);
+        return (
+          <li class="bcard">
+            <div class="bcard-top">
+              <span class="mono bcard-rank">#{String(b.rank).padStart(2, '0')}</span>
+              <span class="tag-ad">{b.testStatus}</span>
+            </div>
+            <h2><a href={`/brands/${b.slug}/`}>{b.name}</a></h2>
+            <p class="bcard-price mono">
+              ¥{fmtPrice(b.entry.price)}<small>/{BILLING_LABEL[b.entry.billing]} · {b.entry.trafficGB ? `${b.entry.trafficGB}GB` : '流量待核实'}</small>
+            </p>
+            <p class="bcard-meta">
+              每GB：{g !== null ? `¥${g.toFixed(2)}` : '待核实'} ｜ 优惠码：{b.couponCode ? <code class="mono">{b.couponCode}</code> : '暂无'}
+            </p>
+            <div class="bcard-actions">
+              <a class="btn btn--sm btn--lime" href={`/brands/${b.slug}/`}>看完整档案 →</a>
+              <a class="btn btn--sm" href={b.affiliateUrl} target="_blank" rel="nofollow sponsored noopener">官网 ↗</a>
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  </section>
+</BaseLayout>
+
+<style>
+  .crumbs ol { list-style: none; display: flex; gap: 8px; margin: 0 0 18px; padding: 0; font-size: 14px; color: var(--ink-2); }
+  .crumbs li + li::before { content: '/'; margin-right: 8px; }
+  h1 { font-size: clamp(32px, 5vw, 54px); margin: 0; }
+  .brand-grid { list-style: none; margin: 30px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+  .bcard { background: var(--sheet); border: var(--stroke); box-shadow: var(--shadow-hard); padding: 18px; display: flex; flex-direction: column; gap: 8px; }
+  .bcard-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .bcard-rank { font-size: 22px; font-weight: 800; color: var(--pine); }
+  .bcard h2 { font-size: 22px; margin: 4px 0 0; }
+  .bcard h2 a { text-decoration: none; }
+  .bcard h2 a:hover { text-decoration: underline; }
+  .bcard-price { margin: 0; font-size: 22px; font-weight: 800; }
+  .bcard-price small { font-family: var(--font-sans); font-size: 13px; color: var(--ink-2); font-weight: 400; margin-left: 4px; }
+  .bcard-meta { margin: 0; font-size: 14px; color: var(--ink-2); }
+  .bcard-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; padding-top: 10px; }
+  @media (max-width: 960px) { .brand-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .brand-grid { grid-template-columns: 1fr; } }
+</style>

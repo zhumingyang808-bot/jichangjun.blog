@@ -1,0 +1,95 @@
+---
+import { BRANDS, fmtPrice } from '../../data/brands';
+import { SITE } from '../../data/site';
+
+const monthly = BRANDS.filter((b) => b.entry.billing === 'monthly' && b.entry.trafficGB);
+const cheapest = [...monthly].sort((a, b) => a.entry.price - b.entry.price)[0];
+const codeCount = BRANDS.filter((b) => b.promoCode).length;
+const onetimeCount = BRANDS.filter((b) => b.entry.billing === 'onetime' || b.extraPlans?.some((p) => p.billing === 'onetime')).length;
+---
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap hero-grid">
+    <div class="hero-main">
+      <p class="kicker"><span class="tag-ad">2026 · 第 1 期</span> 资料截至 <time datetime={SITE.dataAsOf}>{SITE.dataAsOf}</time></p>
+      <h1 id="hero-title" class="hero-h1">
+        <span class="l1"><span class="hl hl-anim">机场推荐</span>，</span>
+        <span class="l2">先看清<span class="hl hl-anim d2">报价单</span>，</span>
+        <span class="l3">再下单。</span>
+      </h1>
+      <p class="hero-lead">
+        我是机场君。我把 {BRANDS.length} 家机场的入门价、流量、计费方式和优惠码整理到一张表里，
+        帮你按预算和用法挑出合适的那一家。没有"实测满分"，只有能核对的数字。
+      </p>
+      <div class="hero-paths" role="group" aria-label="按你的情况开始">
+        <a class="btn btn--lime" href="#prices" data-preset="monthly">第一次买：只看月付</a>
+        <a class="btn" href="#prices" data-preset="pergb">只看便宜：按每 GB 排序</a>
+        <a class="btn" href="#prices" data-preset="onetime">不想续费：看一次性</a>
+      </div>
+    </div>
+
+    <aside class="margin" aria-label="机场君批注">
+      <p class="margin-title">机场君批注</p>
+      <ol>
+        <li>
+          <span class="m-no">①</span>
+          月付入门最低：<b>{cheapest.name}</b>
+          <span class="mono big">¥{fmtPrice(cheapest.entry.price)}/{cheapest.entry.trafficGB}GB</span>
+        </li>
+        <li>
+          <span class="m-no">②</span>
+          {BRANDS.length} 家里有 <b class="mono">{codeCount}</b> 家给了优惠码，滚动条里都有。
+        </li>
+        <li>
+          <span class="m-no">③</span>
+          <b class="mono">{onetimeCount}</b> 家提供一次性 / 不限时套餐，适合不想每月续费的人。
+        </li>
+        <li class="m-warn">
+          <span class="m-no">④</span>
+          本站尚未做独立测速。前六名是商业推荐顺序，<a href="/disclosure/">看披露</a>。
+        </li>
+      </ol>
+    </aside>
+  </div>
+</section>
+
+<style>
+  .hero { border-bottom: var(--stroke); padding: clamp(40px, 7vw, 84px) 0 clamp(40px, 6vw, 72px); }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: clamp(28px, 5vw, 64px); align-items: start; }
+  .kicker { font-size: 14px; color: var(--ink-2); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .hero-h1 { font-size: clamp(46px, 9.2vw, 118px); line-height: 1.04; letter-spacing: -0.045em; margin: 10px 0 26px; }
+  .hero-h1 > span { display: block; }
+  .hero-h1 .l3 { color: var(--pine); }
+  .hero-lead { font-size: clamp(17px, 1.6vw, 19px); max-width: 40em; color: var(--ink-2); }
+  .hero-paths { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 26px; }
+
+  /* 荧光笔划线动效 */
+  .hl-anim { background-size: 0% 100%; animation: swipe .65s var(--ease) .25s forwards; }
+  .hl-anim.d2 { animation-delay: .7s; }
+  @keyframes swipe { to { background-size: 100% 100%; } }
+  @media (prefers-reduced-motion: reduce) { .hl-anim { background-size: 100% 100%; } }
+
+  /* 页边批注栏 */
+  .margin {
+    background: var(--sheet); border: var(--stroke); box-shadow: var(--shadow-hard-lg);
+    padding: 20px 20px 10px; transform: rotate(1.2deg); position: relative;
+  }
+  .margin::before { /* 胶带 */
+    content: ''; position: absolute; top: -12px; left: 50%; width: 90px; height: 22px;
+    transform: translateX(-50%) rotate(-3deg); background: rgba(212, 242, 92, .85); border: 1.5px solid var(--ink);
+  }
+  .margin-title { font-weight: 900; font-size: 15px; letter-spacing: .06em; border-bottom: var(--stroke); padding-bottom: 8px; }
+  .margin ol { list-style: none; margin: 0; padding: 0; }
+  .margin li { padding: 10px 0 10px 30px; position: relative; font-size: 15px; line-height: 1.6; border-bottom: 1.5px dashed var(--line); }
+  .margin li:last-child { border-bottom: 0; }
+  .m-no { position: absolute; left: 0; top: 9px; font-weight: 900; color: var(--pine); font-size: 18px; }
+  .big { display: block; font-size: 22px; font-weight: 800; margin-top: 2px; }
+  .m-warn { color: var(--ink-2); }
+
+  @media (max-width: 900px) {
+    .hero-grid { grid-template-columns: 1fr; }
+    .margin { transform: none; }
+  }
+  @media (max-width: 520px) {
+    .hero-paths .btn { width: 100%; justify-content: center; }
+  }
+</style>

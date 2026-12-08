@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Ticker from '../components/home/Ticker.astro';
+import Hero from '../components/home/Hero.astro';
+import StickyNotes from '../components/home/StickyNotes.astro';
+import PriceTable from '../components/home/PriceTable.astro';
+import Rules from '../components/home/Rules.astro';
+import Columns from '../components/home/Columns.astro';
+import Faq from '../components/home/Faq.astro';
+import { SITE } from '../data/site';
+import { BRANDS, TOP6, fmtPrice } from '../data/brands';
+import { HOME_FAQ } from '../data/faq';
+import { graph, organization, website, webPage, breadcrumb, brandItemList, faqPage } from '../lib/schema';
+
+const minMonthly = BRANDS.filter((b) => b.entry.billing === 'monthly' && b.entry.trafficGB)
+  .sort((a, b) => a.entry.price - b.entry.price)[0];
+
+const title = `机场推荐 2026：${BRANDS.length} 家机场价格速查与优惠码｜机场君`;
+const description = `机场君整理 ${BRANDS.length} 家机场的入门价、流量、每 GB 成本和优惠码，月付最低 ¥${fmtPrice(minMonthly.entry.price)}/${minMonthly.entry.trafficGB}GB 起，可按预算与计费方式筛选。前六名为推广推荐顺序，非实测排名。`;
+const path = '/';
+
+const jsonLd = graph(
+  organization(),
+  website(),
+  webPage({ path, title, description, type: 'CollectionPage' }),
+  breadcrumb([{ name: SITE.name, path: '/' }]),
+  brandItemList(TOP6, '机场君的六张便签（推广推荐顺序）'),
+  faqPage(HOME_FAQ),
+);
+---
+<BaseLayout title={title} description={description} path={path} jsonLd={jsonLd}>
+  <Ticker />
+  <Hero />
+  <StickyNotes />
+  <PriceTable />
+  <Rules />
+  <Columns />
+  <Faq />
+</BaseLayout>

@@ -1,0 +1,200 @@
+---
+import { BRANDS, BILLING_LABEL, perGB, fmtPrice } from '../../data/brands';
+import { SITE } from '../../data/site';
+---
+<section id="prices" class="sec prices" aria-labelledby="prices-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-no">02</span>
+      <h2 id="prices-title">{BRANDS.length} 家机场入门价速查</h2>
+    </div>
+    <p class="sec-lead">
+      每家只列一个入门套餐，方便横向比较。每 GB 成本 = 价格 ÷ 流量，只在价格、周期、流量都明确时计算。
+      默认按推荐顺序排列（1–6 为合作推荐，7–{BRANDS.length} 为随机顺序）。
+    </p>
+
+    <form class="filters" aria-label="筛选与排序" data-filters>
+      <fieldset class="seg">
+        <legend>计费方式</legend>
+        <label><input type="radio" name="billing" value="all" checked /> <span>全部</span></label>
+        <label><input type="radio" name="billing" value="monthly" /> <span>月付</span></label>
+        <label><input type="radio" name="billing" value="onetime" /> <span>一次性</span></label>
+      </fieldset>
+      <label class="sel">
+        <span>预算</span>
+        <select name="budget">
+          <option value="0">不限</option>
+          <option value="20">¥20 以内</option>
+          <option value="25">¥25 以内</option>
+        </select>
+      </label>
+      <label class="sel">
+        <span>排序</span>
+        <select name="sort">
+          <option value="rank">推荐顺序</option>
+          <option value="price">价格从低到高</option>
+          <option value="pergb">每 GB 从低到高</option>
+          <option value="traffic">流量从多到少</option>
+        </select>
+      </label>
+      <p class="count" aria-live="polite"><span data-count>{BRANDS.length}</span> 家符合</p>
+    </form>
+
+    <div class="table-wrap">
+      <table class="ptable">
+        <caption class="sr-only">{BRANDS.length} 家机场入门套餐价格、流量、每 GB 成本与优惠码，资料截至 {SITE.dataAsOf}</caption>
+        <thead>
+          <tr>
+            <th scope="col">#</th>
+            <th scope="col">机场</th>
+            <th scope="col">入门套餐</th>
+            <th scope="col">价格</th>
+            <th scope="col">流量</th>
+            <th scope="col">每 GB</th>
+            <th scope="col">优惠码</th>
+            <th scope="col"><span class="sr-only">链接</span></th>
+          </tr>
+        </thead>
+        <tbody data-rows>
+          {BRANDS.map((b) => {
+            const g = perGB(b.entry);
+            const oneTimeExtras = (b.extraPlans ?? []).filter((p) => p.billing === 'onetime');
+            const billings = [b.entry.billing, ...oneTimeExtras.map(() => 'onetime')].join(' ');
+            return (
+              <tr
+                data-rank={b.rank}
+                data-price={b.entry.price}
+                data-billing={billings}
+                data-pergb={g ?? ''}
+                data-traffic={b.entry.trafficGB ?? ''}
+                class={b.rank <= 6 ? 'is-top' : undefined}
+              >
+                <td class="mono c-rank" data-label="#">{b.rank}</td>
+                <th scope="row" class="c-name"><a href={`/brands/${b.slug}/`}>{b.name}</a>{b.flags.length > 0 && <span class="flag" title={b.flags.join('；')}>待核实<span class="sr-only">：{b.flags.join('；')}</span></span>}</th>
+                <td data-label="套餐">
+                  {b.entry.name ?? '入门套餐'}
+                  {oneTimeExtras.map((p) => <span class="extra">另有一次性：{p.name} ¥{fmtPrice(p.price)}/{p.trafficGB}GB</span>)}
+                </td>
+                <td class="mono" data-label="价格">¥{fmtPrice(b.entry.price)}<small>/{BILLING_LABEL[b.entry.billing]}</small></td>
+                <td class="mono" data-label="流量">{b.entry.trafficGB ? `${b.entry.trafficGB}GB` : '待核实'}</td>
+                <td class="mono" data-label="每 GB">{g !== null ? `¥${g.toFixed(2)}` : '—'}</td>
+                <td data-label="优惠码">{b.promoCode ? <code class="code">{b.promoCode}</code> : <span class="muted">暂无</span>}</td>
+                <td class="c-go">
+                  <a href={b.affUrl} target="_blank" rel="nofollow sponsored noopener">官网<span class="sr-only">：{b.name}（推广链接，新窗口打开）</span> ↗</a>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <p class="empty" data-empty hidden>没有符合条件的机场，放宽预算或计费方式试试。</p>
+    </div>
+    <p class="src">
+      来源：品牌方提供给机场君的推广资料，整理于 <time datetime={SITE.dataAsOf}>{SITE.dataAsOf}</time>；价格、流量与优惠码可能变动，以官网结算页为准。标有"待核实"的条目存在资料缺失或冲突，鼠标悬停可看原因。
+    </p>
+  </div>
+</section>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-filters]');
+  const tbody = document.querySelector<HTMLTableSectionElement>('[data-rows]');
+  const countEl = document.querySelector('[data-count]');
+  const emptyEl = document.querySelector<HTMLElement>('[data-empty]');
+  if (form && tbody) {
+    const rows = Array.from(tbody.querySelectorAll<HTMLTableRowElement>('tr'));
+    const num = (v: string | undefined, fallback: number) => (v === undefined || v === '' ? fallback : Number(v));
+
+    const apply = () => {
+      const fd = new FormData(form);
+      const billing = String(fd.get('billing'));
+      const budget = Number(fd.get('budget'));
+      const sort = String(fd.get('sort'));
+      let shown = 0;
+      rows.forEach((r) => {
+        const okBilling = billing === 'all' || (r.dataset.billing ?? '').split(' ').includes(billing);
+        const okBudget = !budget || Number(r.dataset.price) <= budget;
+        const show = okBilling && okBudget;
+        r.hidden = !show;
+        if (show) shown++;
+      });
+      const key: Record<string, (r: HTMLTableRowElement) => number> = {
+        rank: (r) => num(r.dataset.rank, 999),
+        price: (r) => num(r.dataset.price, 9999),
+        pergb: (r) => num(r.dataset.pergb, 9999),
+        traffic: (r) => -num(r.dataset.traffic, -1),
+      };
+      const k = key[sort] ?? key.rank;
+      rows.slice().sort((a, b) => k(a) - k(b) || num(a.dataset.rank, 0) - num(b.dataset.rank, 0)).forEach((r) => tbody.appendChild(r));
+      if (countEl) countEl.textContent = String(shown);
+      if (emptyEl) emptyEl.hidden = shown !== 0;
+    };
+    form.addEventListener('change', apply);
+    form.addEventListener('submit', (e) => e.preventDefault());
+
+    // 首屏"按情况开始"入口的预设
+    document.querySelectorAll<HTMLAnchorElement>('[data-preset]').forEach((a) => {
+      a.addEventListener('click', () => {
+        const p = a.dataset.preset;
+        form.reset();
+        if (p === 'monthly' || p === 'onetime') {
+          (form.querySelector(`input[name="billing"][value="${p}"]`) as HTMLInputElement).checked = true;
+          (form.elements.namedItem('sort') as HTMLSelectElement).value = 'price';
+        }
+        if (p === 'pergb') (form.elements.namedItem('sort') as HTMLSelectElement).value = 'pergb';
+        apply();
+      });
+    });
+  }
+</script>
+
+<style>
+  .filters {
+    display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 22px;
+    background: var(--sheet); border: var(--stroke); box-shadow: var(--shadow-hard);
+    padding: 16px 18px; margin: 26px 0 22px;
+  }
+  .seg { border: 0; margin: 0; padding: 0; display: flex; }
+  .seg legend { font-size: 13px; font-weight: 800; color: var(--ink-2); margin-bottom: 4px; padding: 0; }
+  .seg label { position: relative; }
+  .seg input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .seg span { display: block; border: var(--stroke); padding: 6px 14px; font-weight: 800; font-size: 15px; background: var(--paper); }
+  .seg label + label span { border-left: 0; }
+  .seg input:checked + span { background: var(--lime); }
+  .seg input:focus-visible + span { outline: 3px solid var(--cherry); outline-offset: 2px; }
+  .sel { display: flex; flex-direction: column; font-size: 13px; font-weight: 800; color: var(--ink-2); }
+  .sel select { margin-top: 4px; font: inherit; font-size: 15px; color: var(--ink); border: var(--stroke); background: var(--paper); padding: 6px 10px; min-height: 40px; border-radius: 0; }
+  .count { margin: 0 0 0 auto; font-size: 15px; }
+  .count span { font-family: var(--font-mono); font-weight: 800; font-size: 22px; background: var(--ink); color: var(--lime); padding: 0 8px; }
+
+  .table-wrap { border: var(--stroke); background: var(--sheet); box-shadow: var(--shadow-hard); overflow-x: auto; }
+  .ptable { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .ptable thead th { background: var(--ink); color: var(--paper); text-align: left; font-size: 13px; letter-spacing: .04em; padding: 10px 12px; white-space: nowrap; }
+  .ptable td, .ptable tbody th { padding: 10px 12px; border-top: 1.5px solid var(--line); text-align: left; vertical-align: middle; }
+  .ptable tbody tr:nth-child(even) { background: #f3f5ee; }
+  .ptable tr.is-top .c-rank { background: var(--lime); font-weight: 800; }
+  .ptable small { color: var(--ink-2); font-family: var(--font-sans); margin-left: 2px; }
+  .c-name { font-weight: 900; white-space: nowrap; }
+  .flag { margin-left: 6px; font-size: 11px; font-weight: 800; border: 1.5px dashed var(--warn); color: var(--warn); padding: 0 4px; cursor: help; vertical-align: 2px; }
+  .code { font-family: var(--font-mono); font-weight: 700; background: #ffe1ea; border: 1.5px solid var(--ink); padding: 0 6px; }
+  .muted { color: var(--ink-2); }
+  .extra { display: block; font-size: 12px; color: var(--pine); font-weight: 700; }
+  .c-go a { font-weight: 800; white-space: nowrap; }
+  .empty { padding: 20px; margin: 0; text-align: center; }
+  .src { font-size: 13px; color: var(--ink-2); margin-top: 14px; max-width: 80ch; }
+
+  /* 移动端：表格行转为卡片行 */
+  @media (max-width: 720px) {
+    .count { margin-left: 0; }
+    .table-wrap { overflow: visible; background: transparent; border: 0; box-shadow: none; }
+    .ptable thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .ptable, .ptable tbody { display: block; }
+    .ptable tr { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 12px; background: var(--sheet) !important; border: var(--stroke); box-shadow: 3px 3px 0 var(--ink); padding: 12px 14px; margin-bottom: 14px; }
+    .ptable tr[hidden] { display: none; }
+    .ptable td, .ptable tbody th { border: 0; padding: 2px 0; }
+    .ptable td[data-label]::before { content: attr(data-label) '：'; color: var(--ink-2); font-size: 13px; font-family: var(--font-sans); }
+    .c-rank { grid-column: 1; grid-row: 1; }
+    .c-name { grid-column: 1 / -1; grid-row: 2; font-size: 20px; }
+    .c-go { grid-column: 1 / -1; padding-top: 8px !important; }
+    .ptable tr.is-top .c-rank { background: transparent; }
+  }
+</style>

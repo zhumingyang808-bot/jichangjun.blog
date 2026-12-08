@@ -1,0 +1,38 @@
+---
+import { HOME_FAQ } from '../../data/faq';
+---
+<section id="faq" class="sec faq" aria-labelledby="faq-title">
+  <div class="wrap faq-grid">
+    <div>
+      <div class="sec-head">
+        <span class="sec-no">05</span>
+        <h2 id="faq-title">选购问答</h2>
+      </div>
+      <p class="sec-lead">新手最常问机场君的六个问题。答案先给结论，再讲条件。</p>
+    </div>
+    <div class="faq-list">
+      {HOME_FAQ.map((f, i) => (
+        <details open={i === 0}>
+          <summary><h3>{f.q}</h3></summary>
+          <p>
+            {f.a}
+            {f.link && <> <a href={f.link.href}>{f.link.label} →</a></>}
+          </p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq-grid { display: grid; grid-template-columns: 320px 1fr; gap: 48px; align-items: start; }
+  .faq-list { border-top: var(--stroke); }
+  details { border-bottom: var(--stroke); }
+  summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 0; }
+  summary::-webkit-details-marker { display: none; }
+  summary h3 { font-size: 19px; margin: 0; letter-spacing: -0.01em; }
+  summary::after { content: '+'; flex: none; width: 32px; height: 32px; display: grid; place-items: center; border: var(--stroke); font-weight: 900; font-size: 20px; background: var(--sheet); }
+  details[open] summary::after { content: '–'; background: var(--lime); }
+  details p { max-width: var(--measure); color: var(--ink-2); padding: 0 0 18px; margin: 0; }
+  @media (max-width: 860px) { .faq-grid { grid-template-columns: 1fr; gap: 8px; } }
+</style>

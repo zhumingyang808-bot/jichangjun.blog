@@ -1,0 +1,154 @@
+---
+// 站内搜索页：实时检索 30 家品牌档案（名称/别名/套餐/优惠码）与 18 篇知识库文章，不改变首页与顶部导航
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { BRANDS, BILLING_LABEL, fmtPrice } from '../../data/brands';
+import { GUIDES } from '../../data/guides';
+import { SITE } from '../../data/site';
+
+const GUIDE_EXTRA_TERMS: Record<string, string> = {
+  'clash-verge-rev-windows-guide': 'clash mihomo clash meta yaml tun 系统代理 windows 订阅导入',
+  'shadowrocket-iphone-guide': 'shadowrocket 小火箭 iphone ios sub 订阅导入 分流',
+  'v2rayn-windows-guide': 'v2rayn xray sing-box windows 订阅导入 路由',
+  'subscription-update-failed-fix': '故障 报错 更新失败 订阅失败 无法更新 dns 代理冲突',
+  'node-timeout-evening-peak-fix': '故障 超时 全红 连不上 晚高峰 卡顿 断流 排障',
+  'iepl-iplc-bgp-cn2-differences': '线路 iepl iplc bgp cn2 gia 专线 中转',
+  'relay-direct-dedicated-line': '线路 中转 直连 专线 架构 晚高峰',
+  'what-is-lifetime-traffic-plan': '一次性 不限时 流量包 永久 有效期 清理',
+  'monthly-annual-onetime-plans': '月付 年付 一次性 计费周期 跑路风险',
+  'how-to-calculate-per-gb-cost': '每gb 价格 成本 公式 性价比 便宜',
+  'how-to-use-jichang-coupon': '优惠码 折扣码 核实 报错 aff code',
+  'budget-20-cny-jichang-comparison': '低价 便宜 20元以下 性价比 月付 14家 对比',
+  '100gb-jichang-plan-comparison': '100gb 同流量 套餐对比 7家 月付',
+  '150gb-200gb-jichang-plan-comparison': '150gb 200gb 大流量 买多少流量合适 微风 逐光云',
+  'onetime-jichang-4-brands-comparison': '一次性 不限时 流量包 快狸 灵猫 光速云 u1s1 4家对比',
+  'kuaili-vs-guangsuyun-comparison': '快狸 光速云 品牌对比 月付 一次性',
+  'jilianyun-vs-guangnianti-comparison': '极连云 光年梯 品牌对比 18元 100gb 110gb',
+  'traffic-multiplier-and-expiry-guide': '流量倍率 到期 流量用完 重置 跑路 备用',
+  'tun-mode-and-dns-routing-guide': 'tun 模式 dns 分流 fake-ip mihomo clash 规则 防泄露',
+};
+
+const indexData = [
+  ...BRANDS.map((b) => ({
+    type: '品牌档案',
+    title: `${b.name}（#${b.rank}）`,
+    url: `/brands/${b.slug}/`,
+    meta: `¥${fmtPrice(b.entry.price)}/${BILLING_LABEL[b.entry.billing]} · ${b.entry.trafficGB ? `${b.entry.trafficGB}GB` : '流量待核实'}${b.couponCode ? ` · 优惠码 ${b.couponCode}` : ''}`,
+    hay: [
+      b.name,
+      ...b.aliases,
+      b.couponCode ?? '',
+      b.lineType ?? '',
+      ...b.protocols,
+      ...b.officialClaims,
+      ...b.plans.flatMap((p) => [
+        p.name ?? '',
+        String(p.price),
+        `¥${fmtPrice(p.price)}`,
+        `${fmtPrice(p.price)}元`,
+        BILLING_LABEL[p.billing],
+        p.isLifetime ? '不限时 一次性 永久' : '',
+        p.trafficGB ? `${p.trafficGB}gb` : '',
+      ]),
+    ].join(' ').toLowerCase(),
+  })),
+  ...GUIDES.map((g) => ({
+    type: '知识库',
+    title: g.title,
+    url: `/guide/${g.slug}/`,
+    meta: `${g.groupName} · ${g.description}`,
+    hay: [g.title, g.description, g.groupName, g.primaryKeyword, GUIDE_EXTRA_TERMS[g.slug] ?? ''].join(' ').toLowerCase(),
+  })),
+];
+
+const title = '站内搜索：检索 30 家机场档案、优惠码与 18 篇知识教程｜机场君';
+const description = '在机场君站内快速检索 30 家机场品牌档案、入门价格、优惠码与 18 篇科学上网及选购知识文章。';
+---
+<BaseLayout title={title} description={description} path="/search/" noindex>
+  <section class="sec wrap">
+    <nav class="crumbs" aria-label="面包屑">
+      <ol><li><a href="/">{SITE.name}</a></li><li aria-current="page">站内搜索</li></ol>
+    </nav>
+    <div class="sec-head">
+      <span class="sec-no">FIND</span>
+      <h1>站内搜索</h1>
+    </div>
+    <p class="sec-lead">输入品牌名（如 快狸、光速云、U1S1）、优惠码（如 kl888）、协议线路（如 IEPL、VLESS）或客户端名（如 Clash、Shadowrocket）。</p>
+
+    <form class="sbox" role="search" data-search-form>
+      <label class="sr-only" for="q">搜索关键词</label>
+      <input id="q" name="q" type="search" placeholder="试试搜：快狸 / 不限时 / Clash / 优惠码 / IEPL" autocomplete="off" />
+      <button class="btn btn--lime" type="submit">搜索</button>
+    </form>
+
+    <p class="scount" aria-live="polite" data-scount>共可检索 {indexData.length} 条记录（30 家品牌档案 + 18 篇知识文章）</p>
+    <ul class="slist" data-slist>
+      {indexData.slice(0, 12).map((item) => (
+        <li>
+          <span class="tag-ad">{item.type}</span>
+          <h2><a href={item.url}>{item.title}</a></h2>
+          <p>{item.meta}</p>
+        </li>
+      ))}
+    </ul>
+    <p class="sempty" data-sempty hidden>没有找到匹配内容，换个关键词或直接查看 <a href="/brands/">30 家品牌档案</a> / <a href="/guide/">18 篇知识库</a>。</p>
+  </section>
+</BaseLayout>
+
+<script define:vars={{ indexData }}>
+  const form = document.querySelector('[data-search-form]');
+  const input = document.querySelector('#q');
+  const list = document.querySelector('[data-slist]');
+  const count = document.querySelector('[data-scount]');
+  const empty = document.querySelector('[data-sempty]');
+
+  function render(qRaw) {
+    const q = (qRaw || '').trim().toLowerCase();
+    const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
+    const hits = tokens.length === 0
+      ? indexData.slice(0, 12)
+      : indexData.filter((it) => tokens.every((t) => it.hay.includes(t)));
+
+    if (count) {
+      count.textContent = tokens.length === 0
+        ? `共可检索 ${indexData.length} 条记录（显示前 12 条，输入关键词实时筛选）`
+        : `找到 ${hits.length} 条匹配「${qRaw.trim()}」的记录`;
+    }
+    if (list) {
+      list.innerHTML = hits.map((it) => `
+        <li>
+          <span class="tag-ad">${it.type}</span>
+          <h2><a href="${it.url}">${it.title}</a></h2>
+          <p>${it.meta}</p>
+        </li>`).join('');
+    }
+    if (empty) empty.hidden = hits.length !== 0;
+  }
+
+  if (form && input) {
+    const params = new URLSearchParams(location.search);
+    if (params.get('q')) {
+      input.value = params.get('q');
+      render(input.value);
+    }
+    input.addEventListener('input', () => render(input.value));
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      render(input.value);
+    });
+  }
+</script>
+
+<style>
+  .crumbs ol { list-style: none; display: flex; gap: 8px; margin: 0 0 18px; padding: 0; font-size: 14px; color: var(--ink-2); }
+  .crumbs li + li::before { content: '/'; margin-right: 8px; }
+  h1 { font-size: clamp(32px, 5vw, 52px); margin: 0; }
+  .sbox { display: flex; gap: 12px; margin: 24px 0 16px; max-width: 680px; }
+  .sbox input { flex: 1; min-height: 46px; padding: 10px 14px; border: var(--stroke); background: var(--sheet); font: inherit; font-size: 16px; color: var(--ink); box-shadow: var(--shadow-hard); }
+  .scount { font-size: 14px; color: var(--ink-2); margin-bottom: 18px; }
+  .slist { list-style: none; margin: 0; padding: 0; border-top: var(--stroke); max-width: 780px; }
+  .slist :global(li) { padding: 16px 0; border-bottom: var(--stroke); }
+  .slist :global(h2) { font-size: 20px; margin: 6px 0 4px; }
+  .slist :global(p) { margin: 0; font-size: 14px; color: var(--ink-2); }
+  .sempty { padding: 20px 0; }
+  @media (max-width: 520px) { .sbox { flex-direction: column; } }
+</style>

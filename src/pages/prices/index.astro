@@ -1,0 +1,248 @@
+---
+// 套餐价格对比专题：严格按 月付 → 年付 → 一次性/不限时 顺序分表展示，附透明公式计算器
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { BRANDS, perGB, fmtPrice } from '../../data/brands';
+import { SITE } from '../../data/site';
+import { graph, organization, website, webPage, breadcrumb, faqPage } from '../../lib/schema';
+
+const monthlyRows = BRANDS.flatMap((b) =>
+  b.plans.filter((p) => p.billing === 'monthly').map((p) => ({ brand: b, plan: p })),
+);
+const annualRows = BRANDS.flatMap((b) =>
+  b.plans.filter((p) => p.billing === 'annual').map((p) => ({ brand: b, plan: p })),
+);
+const onetimeRows = BRANDS.flatMap((b) =>
+  b.plans.filter((p) => p.billing === 'onetime' || p.isLifetime).map((p) => ({ brand: b, plan: p })),
+);
+const unknownRows = BRANDS.flatMap((b) =>
+  b.plans.filter((p) => p.billing === 'unknown').map((p) => ({ brand: b, plan: p })),
+);
+
+const priceFaqs = [
+  {
+    q: '月付、年付和一次性套餐怎么横向比较才不吃亏？',
+    a: '不同计费周期不要直接拿总价比较。月付看“月价 ÷ 月流量”，年付先算“年总价 ÷ 12”折合月价，再按实际月重置流量算每GB成本；一次性套餐用“总价 ÷ 总流量”计算，但不能把一次性总流量当成每月重置流量。',
+  },
+  {
+    q: '为什么不把优惠码提前算进价格表？',
+    a: '优惠码由品牌方随时调整，且部分优惠码仅限首次购买或指定周期。未经官网结算页实时核实前，本站全部按原始标价列示，避免给出虚低价格误导决策。',
+  },
+  {
+    q: '“不限时流量包”是不是无限流量？',
+    a: '不是。不限时指的是在服务存续期间不按自然月清零流量，但总流量有明确上限（例如100GB、247GB或288GB），用完即止，且部分服务商可能对长期未登录账号设有清理条款，下单前需在官网核实。',
+  },
+];
+
+const title = '机场价格与套餐对比 2026：便宜机场、性价比月付与一次性每GB成本总表｜机场君';
+const description =
+  '机场价格与便宜机场套餐横向对比：按月付、年付、一次性/不限时严格分表展示30家性价比机场报价与每GB成本，附透明计算公式与待核实标注。';
+const path = '/prices/';
+const jsonLd = graph(
+  organization(),
+  website(),
+  webPage({ path, title, description, type: 'CollectionPage' }),
+  breadcrumb([{ name: SITE.name, path: '/' }, { name: '套餐价格对比', path }]),
+  faqPage(priceFaqs),
+);
+---
+<BaseLayout title={title} description={description} path={path} jsonLd={jsonLd}>
+  <section class="sec wrap">
+    <nav class="crumbs" aria-label="面包屑">
+      <ol><li><a href="/">{SITE.name}</a></li><li aria-current="page">套餐价格对比</li></ol>
+    </nav>
+    <div class="sec-head">
+      <span class="sec-no">PRICE</span>
+      <h1>30家机场套餐价格分表对比</h1>
+    </div>
+    <p class="sec-lead">
+      正在寻找<strong>便宜机场</strong>或横向核对<strong>性价比机场价格</strong>？本站将 30 家原始报价资料（核查日期 <time datetime={SITE.dataAsOf}>{SITE.dataAsOf}</time>）按
+      <strong>月付 → 年付 → 一次性/不限时</strong>严格分表。未核实优惠码不计入标价，缺失流量或周期的条目明确标示“待核实”。
+      延伸阅读：<a href="/recommend/">机场推荐专题</a>、<a href="/guide/how-to-calculate-per-gb-cost/">每GB成本怎么算</a>、<a href="/guide/budget-20-cny-jichang-comparison/">20元以下低价对比</a>、<a href="/guide/100gb-jichang-plan-comparison/">100GB档对比</a>、<a href="/guide/onetime-jichang-4-brands-comparison/">4家一次性包对比</a>。
+    </p>
+
+    <section class="calc" aria-labelledby="calc-h">
+      <h2 id="calc-h">透明每GB成本计算器（公式核对）</h2>
+      <p class="calc-note">仅作算术公式换算：月付 = 月价 ÷ 月流量；年付折合月价 = 年价 ÷ 12，每GB = 年价 ÷ (月流量 × 12)；一次性 = 总价 ÷ 总流量。不提供自动推荐或性价比打分。</p>
+      <form class="calc-form" data-calc>
+        <label><span>计费类型</span>
+          <select name="mode">
+            <option value="monthly">月付套餐</option>
+            <option value="annual">年付套餐（按月重置）</option>
+            <option value="onetime">一次性 / 不限时套餐</option>
+          </select>
+        </label>
+        <label><span>套餐价格（人民币元）</span><input type="number" name="price" value="20" min="0.01" step="0.01" /></label>
+        <label><span data-tlabel>每月流量（GB）</span><input type="number" name="gb" value="100" min="1" step="1" /></label>
+        <div class="calc-out" aria-live="polite" data-out>每 GB 成本：¥0.20 / GB</div>
+      </form>
+    </section>
+
+    <h2 id="monthly" class="subh">一、月付套餐（共 {monthlyRows.length} 条）</h2>
+    <div class="table-wrap">
+      <table class="ptable">
+        <thead><tr><th>顺位</th><th>品牌</th><th>套餐名称</th><th>月付价格</th><th>月流量</th><th>每GB成本</th><th>重置规则</th><th>操作</th></tr></thead>
+        <tbody>
+          {monthlyRows.map(({ brand, plan }) => {
+            const g = perGB(plan);
+            return (
+              <tr>
+                <td class="mono">#{brand.rank}</td>
+                <td><a href={`/brands/${brand.slug}/`}><strong>{brand.name}</strong></a></td>
+                <td>{plan.name ?? '入门月付'}</td>
+                <td class="mono">¥{fmtPrice(plan.price)}/月</td>
+                <td class="mono">{plan.trafficGB ? `${plan.trafficGB}GB` : '待核实'}</td>
+                <td class="mono">{g !== null ? `¥${g.toFixed(2)}` : '待核实'}</td>
+                <td>{plan.trafficResetCycle}</td>
+                <td><a href={brand.affiliateUrl} target="_blank" rel="nofollow sponsored noopener">官网 ↗</a></td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="annual" class="subh">二、年付套餐（共 {annualRows.length} 条）</h2>
+    <p class="sec-lead">注：当前原始资料中仅快狸包含年付条目，且“8元/66gb”未写明为折合月价还是年付总价，故折合单价标为待核实，不强行换算。</p>
+    <div class="table-wrap">
+      <table class="ptable">
+        <thead><tr><th>顺位</th><th>品牌</th><th>套餐名称</th><th>资料标价</th><th>流量</th><th>折合月价 / 每GB</th><th>核查说明</th><th>操作</th></tr></thead>
+        <tbody>
+          {annualRows.map(({ brand, plan }) => (
+            <tr>
+              <td class="mono">#{brand.rank}</td>
+              <td><a href={`/brands/${brand.slug}/`}><strong>{brand.name}</strong></a></td>
+              <td>{plan.name}</td>
+              <td class="mono">¥{fmtPrice(plan.price)}（口径待核实）</td>
+              <td class="mono">{plan.trafficGB ? `${plan.trafficGB}GB` : '待核实'}</td>
+              <td class="mono">待核实</td>
+              <td>{plan.trafficResetCycle}</td>
+              <td><a href={brand.affiliateUrl} target="_blank" rel="nofollow sponsored noopener">官网 ↗</a></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="onetime" class="subh">三、一次性 / 不限时流量套餐（共 {onetimeRows.length} 条）</h2>
+    <p class="sec-lead">提示：“不限时”不等于“无限流量”。以下四家均有原始资料记录，购买前请到官网核实有效期、长期未登录是否清理及流量倍率。详见 <a href="/guide/what-is-lifetime-traffic-plan/">不限时流量包说明</a>。</p>
+    <div class="table-wrap">
+      <table class="ptable">
+        <thead><tr><th>顺位</th><th>品牌</th><th>套餐名称</th><th>一次性价格</th><th>总流量</th><th>每GB成本</th><th>口径与待核实说明</th><th>操作</th></tr></thead>
+        <tbody>
+          {onetimeRows.map(({ brand, plan }) => {
+            const g = perGB(plan);
+            return (
+              <tr>
+                <td class="mono">#{brand.rank}</td>
+                <td><a href={`/brands/${brand.slug}/`}><strong>{brand.name}</strong></a></td>
+                <td>{plan.name}</td>
+                <td class="mono">¥{fmtPrice(plan.price)}</td>
+                <td class="mono">{plan.trafficGB ? `${plan.trafficGB}GB` : '待核实'}</td>
+                <td class="mono">{g !== null ? `¥${g.toFixed(2)}` : '待核实'}</td>
+                <td>{plan.trafficResetCycle}</td>
+                <td><a href={brand.affiliateUrl} target="_blank" rel="nofollow sponsored noopener">官网 ↗</a></td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+
+    {unknownRows.length > 0 && (
+      <>
+        <h2 class="subh">四、计费周期待核实条目（共 {unknownRows.length} 条）</h2>
+        <div class="table-wrap">
+          <table class="ptable">
+            <thead><tr><th>顺位</th><th>品牌</th><th>套餐名称</th><th>标价</th><th>流量</th><th>说明</th><th>操作</th></tr></thead>
+            <tbody>
+              {unknownRows.map(({ brand, plan }) => (
+                <tr>
+                  <td class="mono">#{brand.rank}</td>
+                  <td><a href={`/brands/${brand.slug}/`}><strong>{brand.name}</strong></a></td>
+                  <td>{plan.name}</td>
+                  <td class="mono">¥{fmtPrice(plan.price)}</td>
+                  <td class="mono">待核实</td>
+                  <td>原始资料未提供计费周期与流量额度</td>
+                  <td><a href={brand.affiliateUrl} target="_blank" rel="nofollow sponsored noopener">官网 ↗</a></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </>
+    )}
+
+    <section class="pfaq" aria-labelledby="pfaq-h">
+      <h2 id="pfaq-h" class="subh">价格对比常见问题</h2>
+      <div class="pfaq-list">
+        {priceFaqs.map((f, i) => (
+          <details open={i === 0}>
+            <summary><h3>{f.q}</h3></summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  </section>
+</BaseLayout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-calc]');
+  const out = document.querySelector<HTMLElement>('[data-out]');
+  const tlabel = document.querySelector<HTMLElement>('[data-tlabel]');
+  if (form && out) {
+    const update = () => {
+      const fd = new FormData(form);
+      const mode = String(fd.get('mode'));
+      const price = Number(fd.get('price'));
+      const gb = Number(fd.get('gb'));
+      if (tlabel) tlabel.textContent = mode === 'onetime' ? '套餐总流量（GB）' : '每月流量（GB）';
+      if (!Number.isFinite(price) || !Number.isFinite(gb) || !(price > 0) || !(gb > 0)) {
+        out.textContent = '请输入大于 0 的有效价格与流量数值';
+        return;
+      }
+      if (price > 100000 || gb > 1000000) {
+        out.textContent = '输入数值超出合理套餐范围，请核对价格与流量单位（元 / GB）';
+        return;
+      }
+      if (mode === 'annual') {
+        const monthly = price / 12;
+        const pgb = price / (gb * 12);
+        out.textContent = `折合月价：¥${monthly.toFixed(2)}/月 ｜ 年付每 GB：¥${pgb.toFixed(3)}/GB`;
+      } else {
+        const pgb = price / gb;
+        out.textContent = `每 GB 成本：¥${pgb.toFixed(3)} / GB`;
+      }
+    };
+    form.addEventListener('input', update);
+    form.addEventListener('change', update);
+    update();
+  }
+</script>
+
+<style>
+  .crumbs ol { list-style: none; display: flex; gap: 8px; margin: 0 0 18px; padding: 0; font-size: 14px; color: var(--ink-2); }
+  .crumbs li + li::before { content: '/'; margin-right: 8px; }
+  h1 { font-size: clamp(32px, 5vw, 52px); margin: 0; }
+  .subh { font-size: 24px; margin: 40px 0 14px; }
+  .calc { background: var(--sheet); border: var(--stroke); box-shadow: var(--shadow-hard); padding: 20px; margin: 28px 0; }
+  .calc h2 { font-size: 20px; margin-bottom: 6px; }
+  .calc-note { font-size: 14px; color: var(--ink-2); margin-bottom: 14px; }
+  .calc-form { display: flex; flex-wrap: wrap; gap: 14px 18px; align-items: flex-end; }
+  .calc-form label { display: flex; flex-direction: column; font-size: 13px; font-weight: 800; color: var(--ink-2); }
+  .calc-form input, .calc-form select { margin-top: 4px; border: var(--stroke); background: var(--paper); padding: 7px 10px; font: inherit; font-size: 15px; color: var(--ink); min-height: 40px; }
+  .calc-out { font-family: var(--font-mono); font-weight: 800; background: var(--lime); border: var(--stroke); padding: 8px 14px; }
+  .table-wrap { border: var(--stroke); background: var(--sheet); box-shadow: var(--shadow-hard); overflow-x: auto; }
+  .ptable { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .ptable th { background: var(--ink); color: var(--paper); text-align: left; padding: 9px 11px; white-space: nowrap; }
+  .ptable td { padding: 9px 11px; border-top: 1.5px solid var(--line); }
+  .ptable tbody tr:nth-child(even) { background: #f3f5ee; }
+  .pfaq-list { border-top: var(--stroke); max-width: var(--measure); }
+  .pfaq details { border-bottom: var(--stroke); }
+  .pfaq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; padding: 14px 0; }
+  .pfaq summary::-webkit-details-marker { display: none; }
+  .pfaq summary h3 { font-size: 18px; margin: 0; }
+  .pfaq summary::after { content: '+'; width: 28px; height: 28px; display: grid; place-items: center; border: var(--stroke); background: var(--sheet); font-weight: 900; }
+  .pfaq details[open] summary::after { content: '–'; background: var(--lime); }
+  .pfaq details p { color: var(--ink-2); padding-bottom: 14px; margin: 0; }
+</style>

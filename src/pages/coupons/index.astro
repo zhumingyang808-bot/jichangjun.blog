@@ -1,0 +1,65 @@
+---
+// 15家机场优惠码汇总页：优惠码与推广链接参数完全分离，均标注"待核实"
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { COUPON_BRANDS, BILLING_LABEL, fmtPrice } from '../../data/brands';
+import { SITE } from '../../data/site';
+import { graph, organization, website, webPage, breadcrumb } from '../../lib/schema';
+
+const title = '2026机场优惠码记录（15家）：使用方法与核实清单｜机场君';
+const description =
+  '汇总15家机场用户提供的优惠码记录，与推广注册链接参数完全分离。所有优惠码均标注待核实状态，下单前请以品牌官网结算页实付金额为准。';
+const path = '/coupons/';
+const jsonLd = graph(
+  organization(),
+  website(),
+  webPage({ path, title, description, type: 'CollectionPage' }),
+  breadcrumb([{ name: SITE.name, path: '/' }, { name: '优惠码记录', path }]),
+);
+---
+<BaseLayout title={title} description={description} path={path} jsonLd={jsonLd}>
+  <section class="sec wrap">
+    <nav class="crumbs" aria-label="面包屑">
+      <ol><li><a href="/">{SITE.name}</a></li><li aria-current="page">优惠码记录</li></ol>
+    </nav>
+    <div class="sec-head">
+      <span class="sec-no">{COUPON_BRANDS.length}</span>
+      <h1>15家机场优惠码记录</h1>
+    </div>
+    <p class="sec-lead">
+      以下优惠码全部整理自用户提供的品牌资料（核查日期 <time datetime={SITE.dataAsOf}>{SITE.dataAsOf}</time>），与注册推广链接中的 <code>code=</code> 参数完全分离。
+      因尚未逐家在结算页实时验证，所有优惠码状态统一标示为<strong>待核实</strong>，不保证长期有效。使用方法见 <a href="/guide/how-to-use-jichang-coupon/">机场优惠码使用与核实指南</a>。
+    </p>
+
+    <div class="table-wrap">
+      <table class="ptable">
+        <thead>
+          <tr><th>顺位</th><th>品牌</th><th>优惠码</th><th>核验状态</th><th>入门参考价</th><th>备注与冲突说明</th><th>入口</th></tr>
+        </thead>
+        <tbody>
+          {COUPON_BRANDS.map((b) => (
+            <tr>
+              <td class="mono">#{b.rank}</td>
+              <td><a href={`/brands/${b.slug}/`}><strong>{b.name}</strong></a></td>
+              <td><span class="sticker">{b.couponCode}</span></td>
+              <td><span class="tag-ad">{b.couponStatus}</span></td>
+              <td class="mono">¥{fmtPrice(b.entry.price)}/{BILLING_LABEL[b.entry.billing]}</td>
+              <td>{b.promoNote ? `${b.promoNote}；` : ''}{b.flags[0] ?? '下单时请在官网结算页确认折扣是否生效'}</td>
+              <td><a href={b.affiliateUrl} target="_blank" rel="nofollow sponsored noopener">官网 ↗</a></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .crumbs ol { list-style: none; display: flex; gap: 8px; margin: 0 0 18px; padding: 0; font-size: 14px; color: var(--ink-2); }
+  .crumbs li + li::before { content: '/'; margin-right: 8px; }
+  h1 { font-size: clamp(32px, 5vw, 52px); margin: 0; }
+  .table-wrap { border: var(--stroke); background: var(--sheet); box-shadow: var(--shadow-hard); overflow-x: auto; margin-top: 26px; }
+  .ptable { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .ptable th { background: var(--ink); color: var(--paper); text-align: left; padding: 9px 11px; white-space: nowrap; }
+  .ptable td { padding: 9px 11px; border-top: 1.5px solid var(--line); }
+  .ptable tbody tr:nth-child(even) { background: #f3f5ee; }
+</style>
